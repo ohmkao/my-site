@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>後端架構師 · 研發主管 · 22 年後端開發經驗</title>
+
+  <!-- Primary SEO Meta Tags -->
+  <meta name="description" content="22 年後端開發經驗，曾任 B2B 交易平台系統架構師與 13 人跨職能團隊研發組長（RD 10、PM 1、QA 2），負責單日尖峰 9,000 萬筆寫入系統。專精 Ruby on Rails（12 年）、PHP（9 年）、MySQL 高併發資料層設計、Redis、Sidekiq、AWS 與 AI 輔助開發規範。">
+  <meta name="keywords" content="後端架構師, 研發主管, RD主管, 系統分析師, SA, Ruby on Rails, PHP, MySQL, Sharding, Partitioning, Redis, Sidekiq, Elasticsearch, AWS, 高併發系統設計, Claude Code, AI Code Review">
+  <meta name="author" content="後端系統架構師與研發主管">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+
+  <!-- Open Graph / Social Sharing (SEO & GEO Entity Consistency) -->
+  <meta property="og:type" content="profile">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="22 年後端架構師與研發主管 | 高併發系統架構與團隊領導">
+  <meta property="og:description" content="曾帶領 13 人跨職能團隊，主導單日 9,000 萬筆寫入之 B2B 交易平台架構，將供應商介接週期自 10 天縮短至 0.5 天。尋求 RD 技術主管、架構師、SA 或全週期獨立開發角色。">
+  <meta property="og:image" content="https://img.ai365.fans/artworks/33679780-7f7e-40fb-99c7-6b4e88225be8/wkpie03nf2l.png">
+  <meta property="og:image:alt" content="後端系統架構師與研發主管個人形象照">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="22 年後端架構師與研發主管 | 高併發系統架構與團隊領導">
+  <meta name="twitter:description" content="22 年後端開發、B2B 高併發交易平台架構與 13 人跨職能團隊領導經驗，專精 Ruby on Rails、PHP、MySQL 與 AI 工程化流程。">
+  <meta name="twitter:image" content="https://img.ai365.fans/artworks/33679780-7f7e-40fb-99c7-6b4e88225be8/wkpie03nf2l.png">
+
+  <!-- GEO & AEO Structured Data (JSON-LD: ProfilePage + Person + FAQPage) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ProfilePage",
+          "@id": "#profile-page",
+          "name": "後端架構師與研發主管個人履歷",
+          "inLanguage": "zh-Hant",
+          "dateModified": "2026-12-01",
+          "mainEntity": {
+            "@id": "#person"
+          }
+        },
+        {
+          "@type": "Person",
+          "@id": "#person",
+          "name": "資深後端系統架構師",
+          "alternateName": ["ohmkao"],
+          "jobTitle": "後端系統架構師 / 研發組長",
+          "description": "具備 22 年後端開發資歷，前一份工作於 B2B 交易平台任職 6 年 8 個月，負責系統架構與高併發資料層設計（單日尖峰 9,000 萬筆資料寫入），後 3 年擔任研發組長帶領 13 人跨職能團隊（RD 10、PM 1、QA 2）。",
+          "image": "https://img.ai365.fans/artworks/33679780-7f7e-40fb-99c7-6b4e88225be8/wkpie03nf2l.png",
+          "email": "mailto:ohm.kao@gmail.com",
+          "sameAs": [
+            "https://www.linkedin.com/in/kao-han-chun/",
+            "https://github.com/ohmkao"
+          ],
+          "knowsLanguage": [
+            {
+              "@type": "Language",
+              "name": "Traditional Chinese",
+              "alternateName": "zh-Hant"
+            },
+            {
+              "@type": "Language",
+              "name": "English",
+              "alternateName": "en"
+            }
+          ],
+          "knowsAbout": [
+            "Ruby on Rails",
+            "PHP",
+            "MySQL",
+            "MySQL Partitioning",
+            "MySQL Sharding",
+            "MySQL Stored Procedure",
+            "Redis",
+            "Sidekiq",
+            "Elasticsearch",
+            "AWS",
+            "High-Concurrency System Architecture",
+            "JWT & RSA Authentication",
+            "AI-Assisted Software Engineering",
+            "Claude Code Agent Skill",
+            "Technical Leadership"
+          ],
+          "seeks": {
+            "@type": "Demand",
+            "name": "RD 技術主管、系統架構師、SA 系統分析師，或從需求、設計、開發到測試由一人負責的角色"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "#faq-page",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "這位後端架構師有哪些核心資歷與團隊管理經驗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "擁有 22 年後端開發經驗，包含 Ruby on Rails 12 年與 PHP 9 年。前一份工作在 B2B 交易平台任職 6 年 8 個月，負責整體系統架構，後 3 年擔任研發組長，帶領 13 人跨職能團隊（RD 10、PM 1、QA 2），負責架構評審、Code Review、面試與新人指導。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "在高併發系統與資料層設計上有哪些實戰成果？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "負責的系統承受單日尖峰 9,000 萬筆資料寫入，實作 MySQL Partitioning、Sharding、讀寫分離與 Data Skew 處理；並曾重構錢包扣款架構，將扣款邏輯集中於 MySQL stored procedure 搭配列鎖與條件更新防止 race condition，重構後扣款錯誤未再發生。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "如何透過架構重整縮短供應商介接週期？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "重新梳理供應商介接架構與測試規則，將各家差異收斂至設定層以統一團隊程式碼結構，降低同事交接與重複犯錯成本，使單一供應商平均介接週期由 10 天縮短至 0.5 天，累計完成 60 家以上介接。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "團隊如何將 AI 工具導入架構規劃與開發流程？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "基於團隊既有的統一架構與註解規範，讓 AI 能直接理解程式碼脈絡；進一步產出 Claude Code Agent Skill 協助架構規劃並整理程式執行目的與 schema 說明，同時在 CI/CD 導入 AI 預審，通過後再由人工進行 Code Review。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "目前期望尋找哪些職位？如何聯絡？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "目前尋求 RD 技術主管、系統架構師、SA，或從需求、設計、開發到測試由一人負責的角色。工作語言以中文為主，可閱讀英文技術文件。可透過 Email（ohm.kao@gmail.com）或 LinkedIn 聯繫。"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Theme Variables (Mobile-First, White / Black Mode)
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      --bg-page: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f4f4f5;
+      --bg-nav: rgba(255, 255, 255, 0.92);
+      --text-primary: #09090b;
+      --text-secondary: #3f3f46;
+      --text-muted: #71717a;
+      --border-color: #e4e4e7;
+      --border-strong: #d4d4d8;
+
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --highlight: #0f766e;
+      --highlight-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+
+      --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.05);
+      --shadow-md: 0 6px 20px -4px rgba(9, 9, 11, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --nav-height: 62px;
+      --container-max: 1020px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #000000;
+      --bg-surface: #0f0f12;
+      --bg-subtle: #18181b;
+      --bg-nav: rgba(0, 0, 0, 0.9);
+      --text-primary: #ffffff;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --border-color: #27272a;
+      --border-strong: #3f3f46;
+
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(96, 165, 250, 0.35);
+      --highlight: #2dd4bf;
+      --highlight-soft: rgba(45, 212, 191, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+      --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.75);
+    }
+
+    /* ==========================================================================
+       2. Base Reset & Typography
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.75;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* ==========================================================================
+       3. Scroll Progress Bar & Sticky Navigation
+       ========================================================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--highlight));
+      z-index: 120;
+      transition: width 0.08s linear;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      background-color: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent), var(--highlight));
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .music-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .music-btn.is-playing {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .music-btn .music-label {
+      display: none;
+    }
+
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      height: 14px;
+      width: 14px;
+    }
+
+    .music-bars span {
+      display: block;
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background-color: currentColor;
+      transition: height 0.2s ease;
+    }
+
+    .music-bars span:nth-child(2) {
+      height: 9px;
+    }
+
+    .music-bars span:nth-child(3) {
+      height: 6px;
+    }
+
+    .music-btn.is-playing .music-bars span {
+      animation: musicEqualizer 0.85s ease-in-out infinite;
+    }
+
+    .music-btn.is-playing .music-bars span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .music-btn.is-playing .music-bars span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes musicEqualizer {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .menu-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      padding: 12px 18px 18px;
+      z-index: 95;
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer .nav-link {
+      display: block;
+      padding: 12px 14px;
+      font-size: 1rem;
+    }
+
+    .bg-media-hidden {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    /* ==========================================================================
+       4. Hero Section & KPI Metrics
+       ========================================================================== */
+    .hero {
+      padding: 36px 0 32px;
+    }
+
+    .hero-layout {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .hero-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-avatar-wrap {
+      display: flex;
+      justify-content: flex-start;
+      flex-shrink: 0;
+    }
+
+    .hero-avatar-frame {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      border-radius: 24px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--highlight));
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 20px;
+      background-color: var(--bg-subtle);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background-color: var(--highlight-soft);
+      color: var(--highlight);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      max-width: 100%;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--highlight);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    .hero-summary {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      max-width: 64ch;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .metric-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.25;
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .metric-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       5. Section Layout & Headings
+       ========================================================================== */
+    .section {
+      padding: 40px 0;
+      border-top: 1px solid var(--border-color);
+      scroll-margin-top: calc(var(--nav-height) + 12px);
+    }
+
+    .section-header {
+      margin-bottom: 24px;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    /* ==========================================================================
+       6. Core Achievements (Highlights)
+       ========================================================================== */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .highlight-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .highlight-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .highlight-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .highlight-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .highlight-body {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    .impact-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border-left: 3px solid var(--highlight);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       7. Other Responsibilities & Category Filter
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .filter-btn.is-active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .project-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--accent-border);
+    }
+
+    .project-card.is-hidden {
+      display: none;
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .project-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .project-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .project-desc {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       8. Technical Stack Section
+       ========================================================================== */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .skill-group {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .skill-group-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .skill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .skill-chip.is-primary {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .skill-years {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    /* ==========================================================================
+       8.5 AEO FAQ Section (Answer Engine Optimization)
+       ========================================================================== */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item[open] {
+      border-color: var(--accent-border);
+    }
+
+    .faq-question {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .faq-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-chevron {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .faq-item[open] .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .faq-answer {
+      padding: 14px 20px 18px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-color);
+      line-height: 1.75;
+    }
+
+    /* ==========================================================================
+       9. Target Roles & Contact Section
+       ========================================================================== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .role-card,
+    .contact-card,
+    .contact-form-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .role-card h3,
+    .contact-card h3,
+    .contact-form-card h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .contact-form-card h3 {
+      margin-bottom: 6px;
+    }
+
+    .role-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .role-tag {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--highlight-soft);
+      color: var(--highlight);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .role-note {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .email-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      margin: 14px 0 16px;
+    }
+
+    .email-text {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-socials {
+      margin-top: 14px;
+    }
+
+    .social-divider {
+      margin: 18px 0 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .social-link:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .social-link:active {
+      transform: scale(0.98);
+    }
+
+    /* Contact Form */
+    .form-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-honeypot {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-required {
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .form-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .form-control.is-invalid {
+      border-color: var(--danger);
+    }
+
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-error {
+      font-size: 0.82rem;
+      color: var(--danger);
+      min-height: 1.1em;
+    }
+
+    .form-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .form-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--highlight-soft);
+      border: 1px solid var(--highlight);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .form-feedback.is-visible {
+      display: block;
+    }
+
+    .form-feedback.is-error {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .form-feedback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       10. Footer, Back-to-Top & Toast
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-color);
+      padding: 26px 0 40px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      z-index: 90;
+    }
+
+    .back-to-top.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--text-primary);
+      color: var(--bg-page);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      z-index: 150;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .reveal.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       11. Responsive Breakpoints (Tablet & Desktop)
+       ========================================================================== */
+    @media (min-width: 480px) {
+      .music-btn {
+        padding: 0 12px;
+      }
+
+      .music-btn .music-label {
+        display: inline;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+
+      .hero-title {
+        font-size: 2.2rem;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    @media (min-width: 860px) {
+      .nav-links {
+        display: flex;
+      }
+
+      .menu-btn,
+      .mobile-drawer {
+        display: none !important;
+      }
+
+      .hero {
+        padding: 56px 0 42px;
+      }
+
+      .hero-layout {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 40px;
+        margin-bottom: 38px;
+      }
+
+      .hero-avatar-wrap {
+        justify-content: flex-end;
+      }
+
+      .hero-avatar-frame {
+        width: 216px;
+        height: 216px;
+        border-radius: 28px;
+      }
+
+      .hero-avatar {
+        border-radius: 24px;
+      }
+
+      .hero-title {
+        font-size: 2.55rem;
+      }
+
+      .highlights-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .contact-grid {
+        grid-template-columns: 1.15fr 1fr;
+      }
+
+      .contact-form-card {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* ==========================================================================
+       12. Print Styles (PDF Export Friendly)
+       ========================================================================== */
+    @media print {
+      .progress-bar,
+      .site-header,
+      .mobile-drawer,
+      .filter-bar,
+      .hero-cta,
+      .contact-actions,
+      .contact-form-card,
+      .back-to-top,
+      .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      .section {
+        padding: 20px 0;
+        break-inside: avoid;
+      }
+
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .project-card.is-hidden {
+        display: flex !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Reading Progress Bar -->
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+  <!-- Sticky Header Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="回到頁面頂部">
+        <span class="brand-badge">22Y</span>
+        <span>後端系統架構師</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主要導覽">
+        <a href="#highlights" class="nav-link">核心成果</a>
+        <a href="#projects" class="nav-link">負責項目</a>
+        <a href="#skills" class="nav-link">技術堆疊</a>
+        <a href="#faq" class="nav-link">常見問答</a>
+        <a href="#contact" class="nav-link">聯絡與求職</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="music-btn"
+          id="musicToggle"
+          aria-label="播放背景音樂"
+          aria-pressed="false"
+          title="開啟／暫停背景音樂"
+        >
+          <span class="music-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span class="music-label" id="musicLabel">音樂</span>
+        </button>
+
+        <button
+          type="button"
+          class="theme-btn"
+          id="themeToggle"
+          aria-label="切換為黑模式"
+          aria-pressed="false"
+          title="切換白／黑模式"
+        >
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeLabel">黑模式</span>
+        </button>
+
+        <button
+          type="button"
+          class="menu-btn"
+          id="menuToggle"
+          aria-label="開啟導覽選單"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <svg id="menuIconOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <svg id="menuIconClose" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="行動版導覽">
+    <a href="#highlights" class="nav-link">核心成果</a>
+    <a href="#projects" class="nav-link">負責項目</a>
+    <a href="#skills" class="nav-link">技術堆疊</a>
+    <a href="#faq" class="nav-link">常見問答</a>
+    <a href="#contact" class="nav-link">聯絡與求職</a>
+  </nav>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-layout">
+          <div class="hero-content">
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>求職中 · RD 技術主管 / 架構師 / SA / 全週期獨立開發</span>
+            </div>
+
+            <h1 class="hero-title">後端開發 22 年<br>高併發架構設計與研發團隊領導</h1>
+
+            <p class="hero-summary">
+              前一份工作在 B2B 交易平台任職 6 年 8 個月，負責系統架構，後 3 年擔任研發組長，帶領 13 人跨職能團隊（RD 10、PM 1、QA 2）。負責的系統單日尖峰 9,000 萬筆資料寫入。
+            </p>
+
+            <div class="hero-cta">
+              <a href="#contact" class="btn btn-primary">聯絡我</a>
+              <a href="#highlights" class="btn btn-secondary">瀏覽核心實績</a>
+            </div>
+
+            <div class="social-links hero-socials" aria-label="社群連結">
+              <a
+                href="https://www.linkedin.com/in/kao-han-chun/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="前往 LinkedIn 個人檔案"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+                </svg>
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href="https://github.com/ohmkao"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="前往 GitHub 個人檔案"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"></path>
+                </svg>
+                <span>GitHub</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-avatar-wrap">
+            <div class="hero-avatar-frame">
+              <img
+                src="https://img.ai365.fans/artworks/33679780-7f7e-40fb-99c7-6b4e88225be8/wkpie03nf2l.png"
+                alt="後端系統架構師與研發主管個人形象照"
+                class="hero-avatar"
+                width="216"
+                height="216"
+                loading="eager"
+                onerror="this.onerror=null;this.src='https://placehold.co/240x240/1d4ed8/ffffff?text=22Y+RD';"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value">22 年</div>
+            <div class="metric-label">後端開發資歷（Rails 12Y / PHP 9Y）</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">9,000 萬</div>
+            <div class="metric-label">單日尖峰資料寫入規模</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">13 人</div>
+            <div class="metric-label">跨職能團隊管理（RD 10 / PM 1 / QA 2）</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">10d → 0.5d</div>
+            <div class="metric-label">單一供應商介接週期（累計 60+ 家）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Highlights Section -->
+    <section class="section reveal" id="highlights">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Key Achievements</div>
+          <h2 class="section-title">代表性專案與架構變革</h2>
+        </div>
+
+        <div class="highlights-grid">
+          <article class="highlight-card">
+            <div class="highlight-top">
+              <h3 class="highlight-title">統一團隊程式架構</h3>
+              <span class="highlight-badge">10 天 → 0.5 天 · 60+ 家</span>
+            </div>
+            <p class="highlight-body">
+              原本每家供應商的介接由不同工程師各自撰寫，品質不穩定，同樣的錯誤會在不同介接重複出現，也因為結構不同，沒辦法一次修正。我負責重新整理介接架構與測試規則，將供應商差異收斂到設定層，讓團隊寫出的程式碼結構一致。
+            </p>
+            <div class="impact-box">
+              成果：同事互相接手修改都能很快進入狀況，重複犯錯的情況大多被擋掉。單一供應商平均介接週期由 10 天縮短至 0.5 天，累計介接 60 家以上。
+            </div>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-top">
+              <h3 class="highlight-title">跨團隊支援新專案</h3>
+              <span class="highlight-badge">約 1 個多月 · 第一版 60%</span>
+            </div>
+            <p class="highlight-body">
+              因專案需要 Rails 架構經驗，支援公司另一個獨立專案的第一版開發。調整原有設計並直接實作，約一個多月完成會員系統、API 對接規格、架構規範、金流、狀態機判斷與測試，約占第一版六成。
+            </p>
+            <div class="impact-box">
+              成果：建立清晰的架構與對接規範後交回原團隊接續開發，專案已順利上線營運。
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Other Responsibilities Section -->
+    <section class="section reveal" id="projects">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Engineering &amp; Leadership</div>
+          <h2 class="section-title">其他負責項目</h2>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="篩選負責項目類別">
+          <button type="button" class="filter-btn is-active" data-filter="all">全部（7）</button>
+          <button type="button" class="filter-btn" data-filter="architecture">系統與資料層（5）</button>
+          <button type="button" class="filter-btn" data-filter="leadership">團隊與 AI 工程化（2）</button>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid">
+          <article class="project-card" data-category="architecture">
+            <div class="project-meta">
+              <span class="project-tag">資料一致性 · 金流核心</span>
+            </div>
+            <h3 class="project-title">重構錢包扣款</h3>
+            <p class="project-desc">
+              錢包表獨立於使用者資料表，將分散的扣款邏輯集中至 MySQL stored procedure，以列鎖搭配條件更新防止 race condition，Rails 端唯讀，每筆異動留存前後餘額紀錄；重構後扣款錯誤未再發生。
+            </p>
+          </article>
+
+          <article class="project-card" data-category="architecture">
+            <div class="project-meta">
+              <span class="project-tag">服務拆分 · 非同步架構</span>
+            </div>
+            <h3 class="project-title">全公司共用簡訊服務獨立化</h3>
+            <p class="project-desc">
+              提出並獨立完成簡訊服務獨立化，成為全公司共用的簡訊服務，下游接入 20 個以上客戶系統、上游先後對接約 10 家簡訊商；請求先寫入資料庫再由 Sidekiq 非同步發送，上游異常時暫存，恢復後續發。
+            </p>
+          </article>
+
+          <article class="project-card" data-category="architecture">
+            <div class="project-meta">
+              <span class="project-tag">多租戶設定 · 快取</span>
+            </div>
+            <h3 class="project-title">站台設定集中化</h3>
+            <p class="project-desc">
+              提出並建置站台設定集中化，將散落於多張資料表的功能開關與模式選項整合為單一設定表，以 JSON 存放多層結構並搭配 Redis 快取，程式依各客戶設定自動調整，例如產生不同的註冊欄位。
+            </p>
+          </article>
+
+          <article class="project-card" data-category="architecture">
+            <div class="project-meta">
+              <span class="project-tag">安全驗證 · 集中控管</span>
+            </div>
+            <h3 class="project-title">內部管理中心與統一登入</h3>
+            <p class="project-desc">
+              獨立建置內部管理中心，以 RSA 簽章的短效 JWT 實作各客戶站台統一登入，私鑰只存於中心端、站台以公鑰驗證；並可集中下發各站台的功能開關與費率設定。
+            </p>
+          </article>
+
+          <article class="project-card" data-category="architecture">
+            <div class="project-meta">
+              <span class="project-tag">資料庫擴展 · 高併發</span>
+            </div>
+            <h3 class="project-title">高併發資料層設計</h3>
+            <p class="project-desc">
+              負責 MySQL Partitioning、Sharding、讀寫分離，以及 Data Skew 處理，支撐單日尖峰 9,000 萬筆寫入的穩定運行。
+            </p>
+          </article>
+
+          <article class="project-card" data-category="leadership">
+            <div class="project-meta">
+              <span class="project-tag">AI 工程化 · CI/CD</span>
+            </div>
+            <h3 class="project-title">AI 輔助架構規劃與自動化預審</h3>
+            <p class="project-desc">
+              團隊既有的統一架構與註解規範，讓 AI 能直接讀懂程式碼。在此基礎上產出 Claude Code Agent Skill 用於架構規劃，整理程式執行目的與各 schema 說明；團隊另在 CI/CD 導入 AI 預審，通過後再進行人工 Code Review。
+            </p>
+          </article>
+
+          <article class="project-card" data-category="leadership">
+            <div class="project-meta">
+              <span class="project-tag">技術管理 · 育才</span>
+            </div>
+            <h3 class="project-title">技術治理與團隊培養</h3>
+            <p class="project-desc">
+              負責跨職能團隊日常運作、架構評審、Code Review、工程師面試與新人指導，持續提升團隊交付品質與開發一致性。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Stack Section -->
+    <section class="section reveal" id="skills">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Tech Stack</div>
+          <h2 class="section-title">核心技術</h2>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skill-group">
+            <div class="skill-group-title">主力後端語言與框架</div>
+            <div class="skill-tags">
+              <span class="skill-chip is-primary">Ruby on Rails <span class="skill-years">12 年</span></span>
+              <span class="skill-chip is-primary">PHP <span class="skill-years">9 年</span></span>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-group-title">資料庫、快取、佇列與雲端</div>
+            <div class="skill-tags">
+              <span class="skill-chip">MySQL</span>
+              <span class="skill-chip">Redis</span>
+              <span class="skill-chip">Sidekiq</span>
+              <span class="skill-chip">Elasticsearch</span>
+              <span class="skill-chip">AWS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AEO FAQ Section (100% Parity with FAQPage JSON-LD) -->
+    <section class="section reveal" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Quick Summary &amp; FAQ</div>
+          <h2 class="section-title">常見問答與關鍵摘要</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-question">
+              <span>這位後端架構師有哪些核心資歷與團隊管理經驗？</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="faq-answer">擁有 22 年後端開發經驗，包含 Ruby on Rails 12 年與 PHP 9 年。前一份工作在 B2B 交易平台任職 6 年 8 個月，負責整體系統架構，後 3 年擔任研發組長，帶領 13 人跨職能團隊（RD 10、PM 1、QA 2），負責架構評審、Code Review、面試與新人指導。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>在高併發系統與資料層設計上有哪些實戰成果？</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="faq-answer">負責的系統承受單日尖峰 9,000 萬筆資料寫入，實作 MySQL Partitioning、Sharding、讀寫分離與 Data Skew 處理；並曾重構錢包扣款架構，將扣款邏輯集中於 MySQL stored procedure 搭配列鎖與條件更新防止 race condition，重構後扣款錯誤未再發生。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>如何透過架構重整縮短供應商介接週期？</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="faq-answer">重新梳理供應商介接架構與測試規則，將各家差異收斂至設定層以統一團隊程式碼結構，降低同事交接與重複犯錯成本，使單一供應商平均介接週期由 10 天縮短至 0.5 天，累計完成 60 家以上介接。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>團隊如何將 AI 工具導入架構規劃與開發流程？</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="faq-answer">基於團隊既有的統一架構與註解規範，讓 AI 能直接理解程式碼脈絡；進一步產出 Claude Code Agent Skill 協助架構規劃並整理程式執行目的與 schema 說明，同時在 CI/CD 導入 AI 預審，通過後再由人工進行 Code Review。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>目前期望尋找哪些職位？如何聯絡？</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="faq-answer">目前尋求 RD 技術主管、系統架構師、SA，或從需求、設計、開發到測試由一人負責的角色。工作語言以中文為主，可閱讀英文技術文件。可透過 Email（ohm.kao@gmail.com）或 LinkedIn 聯繫。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Target Roles & Contact Section -->
+    <section class="section reveal" id="contact">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Availability &amp; Contact</div>
+          <h2 class="section-title">目前在找與聯絡方式</h2>
+        </div>
+
+        <div class="contact-grid">
+          <div class="role-card">
+            <h3>期望職位與合作方向</h3>
+            <div class="role-tags">
+              <span class="role-tag">RD 技術主管</span>
+              <span class="role-tag">架構師</span>
+              <span class="role-tag">SA</span>
+              <span class="role-tag">全週期獨立負責（需求→設計→開發→測試）</span>
+            </div>
+            <p class="role-note">
+              工作語言以中文為主，可閱讀英文技術文件。
+            </p>
+          </div>
+
+          <div class="contact-card">
+            <h3>直接聯絡</h3>
+            <p class="role-note">歡迎透過 Email 或社群與我聯繫，交流職缺機會或架構相關議題。</p>
+
+            <div class="email-box">
+              <span class="email-text" id="emailAddress">ohm.kao@gmail.com</span>
+            </div>
+
+            <div class="contact-actions">
+              <a href="mailto:ohm.kao@gmail.com" class="btn btn-primary">寄送 Email</a>
+              <button type="button" class="btn btn-secondary" id="copyEmailBtn">複製信箱</button>
+            </div>
+
+            <div class="social-divider">社群與程式碼檔案</div>
+            <div class="social-links" aria-label="社群與個人檔案連結">
+              <a
+                href="https://www.linkedin.com/in/kao-han-chun/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="前往 LinkedIn 個人檔案"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+                </svg>
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href="https://github.com/ohmkao"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link"
+                aria-label="前往 GitHub 個人檔案"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"></path>
+                </svg>
+                <span>GitHub</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="contact-form-card">
+            <h3>聯絡我表單</h3>
+            <p class="form-subtitle">填寫以下資訊送出後將記錄至聯絡試算表，我會盡快回覆；若網路異常亦可改用郵件軟體寄送或一鍵複製內容。</p>
+
+            <form class="contact-form" id="contactForm" novalidate>
+              <div class="form-honeypot" aria-hidden="true">
+                <label for="websiteField">Website</label>
+                <input type="text" id="websiteField" name="website" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="senderName">您的姓名 / 稱呼<span class="form-required" aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="senderName"
+                    name="name"
+                    class="form-control"
+                    placeholder="例如：王小明 / OO 科技人資"
+                    autocomplete="name"
+                    required
+                  >
+                  <span class="form-error" id="senderNameError" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="senderEmail">聯絡信箱<span class="form-required" aria-hidden="true">*</span></label>
+                  <input
+                    type="email"
+                    id="senderEmail"
+                    name="email"
+                    class="form-control"
+                    placeholder="name@company.com"
+                    autocomplete="email"
+                    required
+                  >
+                  <span class="form-error" id="senderEmailError" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactTopic">聯絡主題</label>
+                <select id="contactTopic" name="topic" class="form-control">
+                  <option value="職缺邀約（RD 技術主管 / 架構師 / SA）">職缺邀約（RD 技術主管 / 架構師 / SA）</option>
+                  <option value="全週期獨立開發 / 專案合作">全週期獨立開發 / 專案合作</option>
+                  <option value="技術交流與架構諮詢">技術交流與架構諮詢</option>
+                  <option value="其他事項">其他事項</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactMessage">訊息內容<span class="form-required" aria-hidden="true">*</span></label>
+                <textarea
+                  id="contactMessage"
+                  name="message"
+                  class="form-control"
+                  placeholder="歡迎簡述職缺方向、團隊規模、系統挑戰或方便聯繫的時間..."
+                  required
+                ></textarea>
+                <span class="form-error" id="contactMessageError" aria-live="polite"></span>
+              </div>
+
+              <div class="form-footer">
+                <span class="form-hint">* 為必填欄位，提交資料僅供聯繫回覆使用。</span>
+                <div class="form-actions">
+                  <button type="reset" class="btn btn-secondary" id="resetFormBtn">清除重填</button>
+                  <button type="submit" class="btn btn-primary" id="submitFormBtn">送出表單</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="form-feedback" id="formFeedback" role="status" aria-live="polite">
+              <div id="formFeedbackText"></div>
+              <div class="form-feedback-actions" id="formFeedbackActions">
+                <a href="mailto:ohm.kao@gmail.com" class="btn btn-primary" id="openMailClientBtn">開啟郵件軟體寄送</a>
+                <button type="button" class="btn btn-secondary" id="copyFormMessageBtn">複製完整訊息</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>後端開發 22 年 · 系統架構師 / 研發主管</span>
+      <span>純原生 HTML / CSS / JavaScript 建置</span>
+    </div>
+  </footer>
+
+  <!-- Back to Top Button -->
+  <button type="button" class="back-to-top" id="backToTop" aria-label="回到頂部" title="回到頂部">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Background Music Media Element -->
+  <video
+    id="bgMusic"
+    class="bg-media-hidden"
+    loop
+    playsinline
+    preload="metadata"
+    aria-hidden="true"
+  >
+    <source src="https://img.ai365.fans/artworks/33679780-7f7e-40fb-99c7-6b4e88225be8/riorn1wbvx8.mp4" type="video/mp4">
+  </video>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         Google Apps Script Web App URL Configuration
+         ---------------------------------------------------------------------- */
+      var GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxEiRdBjXvHMfnQljpaGILZ7mvL8xpcBMfu4i95j46HBrHns_I6RH-_njzW-32xQbDP0w/exec";
+
+      /* ----------------------------------------------------------------------
+         1. White / Black Theme Management
+         ---------------------------------------------------------------------- */
+      var htmlEl = document.documentElement;
+      var themeToggle = document.getElementById("themeToggle");
+      var sunIcon = document.getElementById("themeIconSun");
+      var moonIcon = document.getElementById("themeIconMoon");
+      var themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          htmlEl.setAttribute("data-theme", "dark");
+          sunIcon.style.display = "block";
+          moonIcon.style.display = "none";
+          themeLabel.textContent = "白模式";
+          themeToggle.setAttribute("aria-pressed", "true");
+          themeToggle.setAttribute("aria-label", "切換為白模式");
+        } else {
+          htmlEl.removeAttribute("data-theme");
+          sunIcon.style.display = "none";
+          moonIcon.style.display = "block";
+          themeLabel.textContent = "黑模式";
+          themeToggle.setAttribute("aria-pressed", "false");
+          themeToggle.setAttribute("aria-label", "切換為黑模式");
+        }
+      }
+
+      function initTheme() {
+        var savedTheme = null;
+        try {
+          savedTheme = window.localStorage.getItem("resume-theme");
+        } catch (err) {
+          savedTheme = null;
+        }
+
+        if (savedTheme === "dark" || savedTheme === "light") {
+          applyTheme(savedTheme);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          applyTheme("dark");
+        } else {
+          applyTheme("light");
+        }
+      }
+
+      themeToggle.addEventListener("click", function () {
+        var nextTheme = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(nextTheme);
+        try {
+          window.localStorage.setItem("resume-theme", nextTheme);
+        } catch (err) {
+          // Ignore storage errors in sandboxed iframes
+        }
+      });
+
+      initTheme();
+
+      /* ----------------------------------------------------------------------
+         2. Mobile Navigation Drawer
+         ---------------------------------------------------------------------- */
+      var menuToggle = document.getElementById("menuToggle");
+      var mobileDrawer = document.getElementById("mobileDrawer");
+      var menuIconOpen = document.getElementById("menuIconOpen");
+      var menuIconClose = document.getElementById("menuIconClose");
+      var allNavLinks = document.querySelectorAll(".nav-link");
+
+      function setMenuState(isOpen) {
+        mobileDrawer.classList.toggle("is-open", isOpen);
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute("aria-label", isOpen ? "關閉導覽選單" : "開啟導覽選單");
+        menuIconOpen.style.display = isOpen ? "none" : "block";
+        menuIconClose.style.display = isOpen ? "block" : "none";
+      }
+
+      menuToggle.addEventListener("click", function () {
+        setMenuState(!mobileDrawer.classList.contains("is-open"));
+      });
+
+      for (var i = 0; i < allNavLinks.length; i++) {
+        allNavLinks[i].addEventListener("click", function () {
+          setMenuState(false);
+        });
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && mobileDrawer.classList.contains("is-open")) {
+          setMenuState(false);
+          menuToggle.focus();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         3. Reading Progress, ScrollSpy & Back-to-Top
+         ---------------------------------------------------------------------- */
+      var progressBar = document.getElementById("progressBar");
+      var backToTopBtn = document.getElementById("backToTop");
+      var sections = document.querySelectorAll("section[id]");
+      var ticking = false;
+
+      function updateOnScroll() {
+        var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+
+        progressBar.style.width = progress + "%";
+        backToTopBtn.classList.toggle("is-visible", scrollTop > 320);
+
+        var currentSectionId = "";
+        for (var j = 0; j < sections.length; j++) {
+          var rect = sections[j].getBoundingClientRect();
+          if (rect.top <= 140) {
+            currentSectionId = sections[j].getAttribute("id");
+          }
+        }
+
+        for (var k = 0; k < allNavLinks.length; k++) {
+          var href = allNavLinks[k].getAttribute("href");
+          allNavLinks[k].classList.toggle("active", href === "#" + currentSectionId);
+        }
+
+        ticking = false;
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          window.requestAnimationFrame(updateOnScroll);
+          ticking = true;
+        }
+      }, { passive: true });
+
+      backToTopBtn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      updateOnScroll();
+
+      /* ----------------------------------------------------------------------
+         4. Project Category Filter
+         ---------------------------------------------------------------------- */
+      var filterButtons = document.querySelectorAll(".filter-btn");
+      var projectCards = document.querySelectorAll("#projectsGrid .project-card");
+
+      for (var f = 0; f < filterButtons.length; f++) {
+        filterButtons[f].addEventListener("click", function () {
+          var selectedCategory = this.getAttribute("data-filter");
+          for (var b = 0; b < filterButtons.length; b++) {
+            filterButtons[b].classList.toggle("is-active", filterButtons[b] === this);
+          }
+          for (var idx = 0; idx < projectCards.length; idx++) {
+            var card = projectCards[idx];
+            var match = selectedCategory === "all" || card.getAttribute("data-category") === selectedCategory;
+            card.classList.toggle("is-hidden", !match);
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. Copy Email + Toast Notification
+         ---------------------------------------------------------------------- */
+      var copyEmailBtn = document.getElementById("copyEmailBtn");
+      var emailAddressEl = document.getElementById("emailAddress");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("is-visible");
+        if (toastTimer) {
+          window.clearTimeout(toastTimer);
+        }
+        toastTimer = window.setTimeout(function () {
+          toastEl.classList.remove("is-visible");
+        }, 3200);
+      }
+
+      function copyTextSafely(text) {
+        var tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.top = "-9999px";
+        tempInput.style.left = "-9999px";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, text.length);
+
+        var success = false;
+        try {
+          success = document.execCommand("copy");
+        } catch (err) {
+          success = false;
+        }
+        document.body.removeChild(tempInput);
+        return success;
+      }
+
+      copyEmailBtn.addEventListener("click", function () {
+        var email = emailAddressEl.textContent.trim();
+        if (copyTextSafely(email)) {
+          showToast("已複製信箱：" + email);
+        } else {
+          showToast("請手動複製：" + email);
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         5.5 Contact Form: Validation + CORS-safe Google Apps Script Submit
+         ---------------------------------------------------------------------- */
+      var contactForm = document.getElementById("contactForm");
+      var senderNameInput = document.getElementById("senderName");
+      var senderEmailInput = document.getElementById("senderEmail");
+      var contactTopicInput = document.getElementById("contactTopic");
+      var contactMessageInput = document.getElementById("contactMessage");
+      var websiteHoneypot = document.getElementById("websiteField");
+      var senderNameError = document.getElementById("senderNameError");
+      var senderEmailError = document.getElementById("senderEmailError");
+      var contactMessageError = document.getElementById("contactMessageError");
+      var submitFormBtn = document.getElementById("submitFormBtn");
+      var formFeedback = document.getElementById("formFeedback");
+      var formFeedbackText = document.getElementById("formFeedbackText");
+      var formFeedbackActions = document.getElementById("formFeedbackActions");
+      var openMailClientBtn = document.getElementById("openMailClientBtn");
+      var copyFormMessageBtn = document.getElementById("copyFormMessageBtn");
+      var lastFormattedMessage = "";
+
+      function setFieldError(inputEl, errorEl, message) {
+        errorEl.textContent = message;
+        inputEl.classList.toggle("is-invalid", Boolean(message));
+      }
+
+      function validateEmailFormat(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      function validateContactForm() {
+        var isValid = true;
+        var nameVal = senderNameInput.value.trim();
+        var emailVal = senderEmailInput.value.trim();
+        var msgVal = contactMessageInput.value.trim();
+
+        if (!nameVal) {
+          setFieldError(senderNameInput, senderNameError, "請輸入您的姓名或稱呼");
+          isValid = false;
+        } else {
+          setFieldError(senderNameInput, senderNameError, "");
+        }
+
+        if (!emailVal) {
+          setFieldError(senderEmailInput, senderEmailError, "請輸入聯絡信箱");
+          isValid = false;
+        } else if (!validateEmailFormat(emailVal)) {
+          setFieldError(senderEmailInput, senderEmailError, "請輸入有效的 Email 格式");
+          isValid = false;
+        } else {
+          setFieldError(senderEmailInput, senderEmailError, "");
+        }
+
+        if (msgVal.length < 5) {
+          setFieldError(contactMessageInput, contactMessageError, "請輸入至少 5 個字的訊息內容");
+          isValid = false;
+        } else {
+          setFieldError(contactMessageInput, contactMessageError, "");
+        }
+
+        return isValid;
+      }
+
+      function showFormFeedback(message, isError, showFallbackActions) {
+        formFeedbackText.textContent = message;
+        formFeedback.classList.toggle("is-error", Boolean(isError));
+        formFeedback.classList.add("is-visible");
+        formFeedbackActions.style.display = showFallbackActions ? "flex" : "none";
+      }
+
+      senderNameInput.addEventListener("input", function () {
+        if (senderNameInput.classList.contains("is-invalid")) {
+          validateContactForm();
+        }
+      });
+
+      senderEmailInput.addEventListener("input", function () {
+        if (senderEmailInput.classList.contains("is-invalid")) {
+          validateContactForm();
+        }
+      });
+
+      contactMessageInput.addEventListener("input", function () {
+        if (contactMessageInput.classList.contains("is-invalid")) {
+          validateContactForm();
+        }
+      });
+
+      contactForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!validateContactForm()) {
+          showToast("請檢查表單必填欄位");
+          return;
+        }
+
+        var nameVal = senderNameInput.value.trim();
+        var emailVal = senderEmailInput.value.trim();
+        var topicVal = contactTopicInput.value;
+        var msgVal = contactMessageInput.value.trim();
+        var targetEmail = emailAddressEl.textContent.trim();
+
+        var subject = "[" + topicVal + "] 來自 " + nameVal + " 的聯絡訊息";
+        var bodyLines = [
+          "您好，",
+          "",
+          msgVal,
+          "",
+          "---",
+          "聯絡人：" + nameVal,
+          "回覆信箱：" + emailVal,
+          "聯絡主題：" + topicVal
+        ];
+        var bodyText = bodyLines.join("\n");
+        var mailtoUrl = "mailto:" + targetEmail + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(bodyText);
+
+        lastFormattedMessage = "收件人：" + targetEmail + "\n主旨：" + subject + "\n\n" + bodyText;
+        openMailClientBtn.setAttribute("href", mailtoUrl);
+
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf("https://script.google.com/") !== 0) {
+          showFormFeedback(
+            "尚未設定 Google Apps Script 網址，已為您準備好寄給 " + targetEmail + " 的信件草稿，請點擊下方按鈕開啟郵件軟體或複製內容。",
+            false,
+            true
+          );
+          showToast("已產生信件草稿");
+          return;
+        }
+
+        var payload = {
+          name: nameVal,
+          email: emailVal,
+          topic: topicVal,
+          message: msgVal,
+          source: window.location.href || "direct",
+          website: websiteHoneypot.value
+        };
+
+        submitFormBtn.disabled = true;
+        submitFormBtn.textContent = "送出中...";
+
+        window.fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          mode: "cors",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        })
+          .then(function (response) {
+            return response.text().then(function (rawText) {
+              var parsed = null;
+              try {
+                parsed = JSON.parse(rawText);
+              } catch (parseErr) {
+                throw new Error("GAS 未回傳 JSON（請確認部署權限「誰可以存取」為「所有人」且已部署新版本，HTTP " + response.status + "）");
+              }
+              if (!response.ok) {
+                throw new Error((parsed && parsed.error) ? parsed.error : ("HTTP " + response.status));
+              }
+              return parsed;
+            });
+          })
+          .then(function (data) {
+            if (data && data.ok) {
+              contactForm.reset();
+              showFormFeedback(
+                "感謝您的聯繫！表單已成功送出並寫入「聯絡紀錄」工作表（時間：" + (data.timestamp || "已完成") + "），我會盡快回覆。",
+                false,
+                false
+              );
+              showToast("表單已成功寫入試算表");
+            } else {
+              throw new Error((data && data.error) ? data.error : "GAS 回傳寫入失敗");
+            }
+          })
+          .catch(function (err) {
+            var reason = (err && err.message) ? err.message : "網路連線或跨域阻擋";
+            showFormFeedback(
+              "表單送出至試算表失敗（原因：" + reason + "）。已保留您的填寫內容，可改點下方按鈕開啟郵件軟體寄送，或一鍵複製訊息。",
+              true,
+              true
+            );
+            showToast("送出失敗，請查看下方原因");
+          })
+          .finally(function () {
+            submitFormBtn.disabled = false;
+            submitFormBtn.textContent = "送出表單";
+          });
+      });
+
+      contactForm.addEventListener("reset", function () {
+        setFieldError(senderNameInput, senderNameError, "");
+        setFieldError(senderEmailInput, senderEmailError, "");
+        setFieldError(contactMessageInput, contactMessageError, "");
+        formFeedback.classList.remove("is-visible", "is-error");
+        lastFormattedMessage = "";
+      });
+
+      copyFormMessageBtn.addEventListener("click", function () {
+        if (!lastFormattedMessage) {
+          return;
+        }
+        if (copyTextSafely(lastFormattedMessage)) {
+          showToast("已複製完整聯絡訊息");
+        } else {
+          showToast("複製失敗，請手動選取內容");
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         6. Scroll Reveal
+         ---------------------------------------------------------------------- */
+      var revealTargets = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          for (var e = 0; e < entries.length; e++) {
+            if (entries[e].isIntersecting) {
+              entries[e].target.classList.add("is-revealed");
+              observer.unobserve(entries[e].target);
+            }
+          }
+        }, { threshold: 0.08 });
+
+        for (var r = 0; r < revealTargets.length; r++) {
+          observer.observe(revealTargets[r]);
+        }
+      } else {
+        for (var rFallback = 0; rFallback < revealTargets.length; rFallback++) {
+          revealTargets[rFallback].classList.add("is-revealed");
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. Background Music Controller
+         ---------------------------------------------------------------------- */
+      var bgMusic = document.getElementById("bgMusic");
+      var musicToggle = document.getElementById("musicToggle");
+      var musicLabel = document.getElementById("musicLabel");
+
+      bgMusic.volume = 0.35;
+
+      function updateMusicUI(isPlaying) {
+        musicToggle.classList.toggle("is-playing", isPlaying);
+        musicToggle.setAttribute("aria-pressed", String(isPlaying));
+        musicToggle.setAttribute("aria-label", isPlaying ? "暫停背景音樂" : "播放背景音樂");
+        musicLabel.textContent = isPlaying ? "播放中" : "音樂";
+      }
+
+      musicToggle.addEventListener("click", function () {
+        if (bgMusic.paused) {
+          var playPromise = bgMusic.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            playPromise.then(function () {
+              updateMusicUI(true);
+              showToast("背景音樂已開啟");
+            }).catch(function () {
+              updateMusicUI(false);
+              showToast("無法播放音樂，請再點一次試試");
+            });
+          } else {
+            updateMusicUI(true);
+            showToast("背景音樂已開啟");
+          }
+        } else {
+          bgMusic.pause();
+          updateMusicUI(false);
+          showToast("背景音樂已暫停");
+        }
+      });
+
+      bgMusic.addEventListener("pause", function () {
+        updateMusicUI(false);
+      });
+
+      bgMusic.addEventListener("play", function () {
+        updateMusicUI(true);
+      });
+
+      /* ----------------------------------------------------------------------
+         8. Built-in SEO / GEO / AEO Self-Audit Tool
+            Trigger via URL "?audit=1" or DevTools Console: runSeoAudit()
+         ---------------------------------------------------------------------- */
+      function runSeoAudit(showPanel) {
+        var results = [];
+        function addCheck(category, item, status, detail) {
+          results.push({ category: category, item: item, status: status, detail: detail });
+        }
+
+        var titleText = (document.title || "").trim();
+        addCheck("SEO", "Title 標籤", titleText.length >= 15 && titleText.length <= 65 ? "PASS" : "WARN", "長度 " + titleText.length + " 字");
+
+        var descMeta = document.querySelector('meta[name="description"]');
+        var descText = descMeta ? (descMeta.getAttribute("content") || "").trim() : "";
+        addCheck("SEO", "Meta Description", descText.length >= 50 && descText.length <= 160 ? "PASS" : "WARN", "長度 " + descText.length + " 字");
+
+        var h1List = document.querySelectorAll("h1");
+        addCheck("SEO", "單一 H1 結構", h1List.length === 1 ? "PASS" : "FAIL", "共偵測到 " + h1List.length + " 個 H1");
+
+        var allWithId = document.querySelectorAll("[id]");
+        var idMap = {};
+        var dupIds = [];
+        for (var idIdx = 0; idIdx < allWithId.length; idIdx++) {
+          var currentId = allWithId[idIdx].id;
+          if (idMap[currentId]) {
+            dupIds.push(currentId);
+          }
+          idMap[currentId] = true;
+        }
+        addCheck("SEO", "HTML ID 唯一性", dupIds.length === 0 ? "PASS" : "FAIL", dupIds.length === 0 ? "無重複 ID" : "重複：" + dupIds.join(", "));
+
+        var imgs = document.querySelectorAll("img");
+        var missingAlt = 0;
+        for (var imgIdx = 0; imgIdx < imgs.length; imgIdx++) {
+          if (!(imgs[imgIdx].getAttribute("alt") || "").trim()) {
+            missingAlt++;
+          }
+        }
+        addCheck("SEO", "圖片 Alt 屬性", missingAlt === 0 ? "PASS" : "FAIL", "共 " + imgs.length + " 張圖，缺少 Alt：" + missingAlt);
+
+        var ogTitle = document.querySelector('meta[property="og:title"]');
+        var ogImage = document.querySelector('meta[property="og:image"]');
+        var twCard = document.querySelector('meta[name="twitter:card"]');
+        addCheck("SEO", "社群預覽 (OG / Twitter)", (ogTitle && ogImage && twCard) ? "PASS" : "WARN", "og:title, og:image, twitter:card 已設定");
+
+        var canonicalLink = document.querySelector('link[rel="canonical"]');
+        addCheck("SEO", "Canonical 網址", canonicalLink ? "PASS" : "INFO", canonicalLink ? canonicalLink.href : "尚未設定（正式部署網域後建議補上）");
+
+        var ldScript = document.querySelector('script[type="application/ld+json"]');
+        var ldData = null;
+        if (ldScript) {
+          try {
+            ldData = JSON.parse(ldScript.textContent);
+            addCheck("GEO", "JSON-LD 語法解析", "PASS", "格式正確，可被搜尋與 AI 引擎解析");
+          } catch (parseErr) {
+            addCheck("GEO", "JSON-LD 語法解析", "FAIL", "JSON 解析失敗：" + parseErr.message);
+          }
+        } else {
+          addCheck("GEO", "JSON-LD 語法解析", "FAIL", "找不到 application/ld+json");
+        }
+
+        var graph = (ldData && Array.isArray(ldData["@graph"])) ? ldData["@graph"] : [];
+        var personNode = null;
+        var profileNode = null;
+        var faqNode = null;
+        for (var g = 0; g < graph.length; g++) {
+          if (graph[g]["@type"] === "Person") personNode = graph[g];
+          if (graph[g]["@type"] === "ProfilePage") profileNode = graph[g];
+          if (graph[g]["@type"] === "FAQPage") faqNode = graph[g];
+        }
+
+        addCheck("GEO", "ProfilePage + Person 實體", (profileNode && personNode) ? "PASS" : "FAIL", personNode ? "實體名稱：" + personNode.name : "缺少實體定義");
+
+        var sameAsCount = (personNode && Array.isArray(personNode.sameAs)) ? personNode.sameAs.length : 0;
+        var knowsCount = (personNode && Array.isArray(personNode.knowsAbout)) ? personNode.knowsAbout.length : 0;
+        addCheck("GEO", "實體關聯 (sameAs / knowsAbout)", (sameAsCount >= 2 && knowsCount >= 5) ? "PASS" : "WARN", "sameAs: " + sameAsCount + " 筆，knowsAbout: " + knowsCount + " 項");
+
+        var faqSchemaList = (faqNode && Array.isArray(faqNode.mainEntity)) ? faqNode.mainEntity : [];
+        var visibleFaqItems = document.querySelectorAll("#faq .faq-item");
+        var matchedCount = 0;
+        for (var fq = 0; fq < faqSchemaList.length; fq++) {
+          var qText = (faqSchemaList[fq].name || "").trim();
+          var aText = (faqSchemaList[fq].acceptedAnswer && faqSchemaList[fq].acceptedAnswer.text ? faqSchemaList[fq].acceptedAnswer.text : "").trim();
+          if (visibleFaqItems[fq]) {
+            var domQ = (visibleFaqItems[fq].querySelector(".faq-question span") ? visibleFaqItems[fq].querySelector(".faq-question span").textContent : "").trim();
+            var domA = (visibleFaqItems[fq].querySelector(".faq-answer") ? visibleFaqItems[fq].querySelector(".faq-answer").textContent : "").trim();
+            if (qText === domQ && aText === domA) {
+              matchedCount++;
+            }
+          }
+        }
+        addCheck("AEO", "FAQPage 結構化與畫面一致性", (faqSchemaList.length > 0 && matchedCount === faqSchemaList.length && visibleFaqItems.length === faqSchemaList.length) ? "PASS" : "FAIL", "完全一致：" + matchedCount + " / " + faqSchemaList.length + " 題");
+
+        if (window.console && console.table) {
+          console.table(results);
+        }
+
+        if (showPanel) {
+          var existingPanel = document.getElementById("seoAuditPanel");
+          if (existingPanel) existingPanel.remove();
+
+          var panel = document.createElement("aside");
+          panel.id = "seoAuditPanel";
+          panel.style.cssText = "position:fixed;right:16px;bottom:76px;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;z-index:200;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:14px;box-shadow:var(--shadow-md);padding:16px;font-size:13px;";
+
+          var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>SEO / GEO / AEO 即時檢測報告</strong><button type="button" id="closeAuditBtn" style="padding:4px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:12px;">關閉</button></div>';
+          for (var idx = 0; idx < results.length; idx++) {
+            var r = results[idx];
+            var badgeColor = r.status === "PASS" ? "#15803d" : (r.status === "FAIL" ? "#b91c1c" : "#b45309");
+            html += '<div style="padding:8px 0;border-top:1px solid var(--border-color);display:flex;justify-content:space-between;gap:10px;"><div><strong>[' + r.category + '] ' + r.item + '</strong><div style="color:var(--text-muted);font-size:12px;">' + r.detail + '</div></div><span style="font-weight:700;color:' + badgeColor + ';flex-shrink:0;">' + r.status + '</span></div>';
+          }
+          panel.innerHTML = html;
+          document.body.appendChild(panel);
+          document.getElementById("closeAuditBtn").addEventListener("click", function () {
+            panel.remove();
+          });
+        }
+
+        return results;
+      }
+
+      window.runSeoAudit = function () {
+        return runSeoAudit(true);
+      };
+
+      if (window.location && window.location.search.indexOf("audit=1") !== -1) {
+        runSeoAudit(true);
+      }
+    })();
+  </script>
+</body>
+</html>
