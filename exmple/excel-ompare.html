@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel 自動比對工具 (離線版)</title>
+  <!-- Load SheetJS from the same directory for 100% offline execution -->
+  <script src="./xlsx.full.min.js"></script>
+  <style>
+    /* ==========================================================================
+       Design Tokens & Base Styles
+       ========================================================================== */
+    :root {
+      --bg-app: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #eff6ff;
+
+      --status-added-bg: #ecfdf5;
+      --status-added-border: #a7f3d0;
+      --status-added-text: #047857;
+
+      --status-deleted-bg: #fef2f2;
+      --status-deleted-border: #fecaca;
+      --status-deleted-text: #b91c1c;
+
+      --status-modified-bg: #fffbeb;
+      --status-modified-border: #fde68a;
+      --status-modified-text: #b45309;
+
+      --status-unchanged-bg: #f1f5f9;
+      --status-unchanged-text: #475569;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       Offline Dependency Error Banner
+       ========================================================================== */
+    .offline-banner {
+      background-color: #991b1b;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 14px;
+      border-bottom: 3px solid #7f1d1d;
+    }
+
+    .offline-banner code {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       Header & Layout Container
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--status-added-bg);
+      color: var(--status-added-text);
+      border: 1px solid var(--status-added-border);
+    }
+
+    .offline-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       Cards & Upload Zones
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .upload-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .file-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .file-role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .role-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .role-tag.base {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .role-tag.target {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .dropzone.loaded {
+      border-style: solid;
+      border-color: #93c5fd;
+      background: #f8fbff;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .dropzone-prompt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    .dropzone-icon {
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-prompt strong {
+      color: var(--accent);
+    }
+
+    .dropzone-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-meta-info {
+      min-width: 0;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-stats {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .file-settings {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 520px) {
+      .file-settings {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       Form Controls & Buttons
+       ========================================================================== */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select:focus,
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    select:disabled,
+    input:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: #059669;
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       Configuration Panel
+       ========================================================================== */
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 1.6fr auto;
+      gap: 20px;
+      align-items: end;
+    }
+
+    @media (max-width: 1100px) {
+      .config-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .segmented-control {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented-control label {
+      flex: 1;
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .segmented-control input {
+      display: none;
+    }
+
+    .segmented-control input:checked + label {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 6px 0;
+    }
+
+    .checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .field-hint.error {
+      color: var(--status-deleted-text);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       Warnings & Alerts Panel
+       ========================================================================== */
+    .warnings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-box {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      border: 1px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .alert-warning {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .key-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .key-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(146, 64, 14, 0.1);
+      border: 1px solid rgba(146, 64, 14, 0.25);
+    }
+
+    .col-pill-a {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .col-pill-b {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* ==========================================================================
+       Stats Dashboard
+       ========================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-card.added {
+      background: var(--status-added-bg);
+      border-color: var(--status-added-border);
+    }
+
+    .stat-card.deleted {
+      background: var(--status-deleted-bg);
+      border-color: var(--status-deleted-border);
+    }
+
+    .stat-card.modified {
+      background: var(--status-modified-bg);
+      border-color: var(--status-modified-border);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: -0.5px;
+    }
+
+    .stat-card.added .stat-value { color: var(--status-added-text); }
+    .stat-card.deleted .stat-value { color: var(--status-deleted-text); }
+    .stat-card.modified .stat-value { color: var(--status-modified-text); }
+
+    /* ==========================================================================
+       Results Toolbar & Table
+       ========================================================================== */
+    .results-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--text-primary);
+      color: #fff;
+      border-color: var(--text-primary);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      width: 220px !important;
+      padding: 7px 10px !important;
+    }
+
+    .table-container {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      max-height: 62vh;
+      background: #fff;
+    }
+
+    table.diff-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+
+    table.diff-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f1f5f9;
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border-strong);
+      border-right: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    table.diff-table tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid #f1f5f9;
+      vertical-align: top;
+      max-width: 340px;
+      word-break: break-word;
+    }
+
+    table.diff-table tbody tr:hover td {
+      filter: brightness(0.98);
+    }
+
+    /* Column origin tags in table header */
+    .th-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .th-tag-pk {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .th-tag-a {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .th-tag-b {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    /* Row Status Highlighting */
+    tr.row-added td {
+      background-color: var(--status-added-bg);
+    }
+
+    tr.row-deleted td {
+      background-color: var(--status-deleted-bg);
+    }
+
+    tr.row-modified td {
+      background-color: #ffffff;
+    }
+
+    tr.row-modified td.cell-changed {
+      background-color: var(--status-modified-bg);
+    }
+
+    tr.row-unchanged td {
+      background-color: #ffffff;
+      color: var(--text-secondary);
+    }
+
+    /* Status Badge inside first column */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-added {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    .badge-deleted {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .badge-modified {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-unchanged {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Inline Modified Cell Diff Display */
+    .diff-cell-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .val-old {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-decoration: line-through;
+      font-size: 12px;
+    }
+
+    .val-arrow {
+      color: #b45309;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .val-new {
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .val-empty {
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 11px;
+    }
+
+    /* ==========================================================================
+       Pagination Bar
+       ========================================================================== */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-info {
+      font-weight: 600;
+      color: var(--text-primary);
+      padding: 0 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       Toast Notification
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: slideIn 0.2s ease-out;
+      max-width: 360px;
+    }
+
+    .toast.toast-error {
+      background: #b91c1c;
+    }
+
+    .toast.toast-success {
+      background: #047857;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Offline Dependency Safeguard Banner -->
+  <div id="offline-banner" class="offline-banner hidden" role="alert">
+    <span>⚠️</span>
+    <div>
+      <strong>找不到離線解析引擎 SheetJS：</strong>
+      偵測到 <code>xlsx.full.min.js</code> 未載入。請下載 <code>xlsx.full.min.js</code> 並將其放置於與本 HTML 檔案<strong>相同的資料夾</strong>後，重新整理頁面。
+    </div>
+  </div>
+
+  <!-- Top Application Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">XL</div>
+        <div>
+          <h1>Excel 自動比對工具</h1>
+          <p>純瀏覽器端 $O(N)$ 資料差異引擎 — 資料絕不離開您的電腦</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span id="engine-status-pill" class="offline-pill">離線引擎就緒</span>
+        <button id="btn-reset" class="btn btn-outline btn-sm" type="button">全部重設</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: Dual File Upload Area -->
+    <section class="upload-grid" aria-label="檔案載入區">
+      <!-- File A: Baseline -->
+      <div class="card">
+        <div class="file-card-header">
+          <div class="file-role-badge">
+            <span class="role-tag base">File A</span>
+            <span>基準檔（舊版）</span>
+          </div>
+          <button id="clear-a" class="btn btn-outline btn-sm hidden" type="button">移除檔案</button>
+        </div>
+
+        <div id="dropzone-a" class="dropzone" tabindex="0" role="button" aria-label="上傳基準檔 File A">
+          <input id="input-a" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div id="prompt-a" class="dropzone-prompt">
+            <div class="dropzone-icon">📄</div>
+            <div>拖曳檔案至此，或 <strong>點擊選擇基準檔</strong></div>
+            <div class="dropzone-hint">支援 .xlsx、.xls、.csv 格式</div>
+          </div>
+          <div id="meta-a" class="file-meta hidden">
+            <div class="file-meta-info">
+              <div id="filename-a" class="file-name"></div>
+              <div id="filestats-a" class="file-stats"></div>
+            </div>
+            <span class="btn btn-outline btn-sm">更換檔案</span>
+          </div>
+        </div>
+
+        <div class="file-settings">
+          <div class="form-group">
+            <label class="form-label" for="sheet-a">工作表 (Sheet)</label>
+            <select id="sheet-a" disabled>
+              <option value="">請先載入檔案</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="header-row-a">標題列所在列號</label>
+            <input id="header-row-a" type="number" min="1" value="1" disabled />
+          </div>
+        </div>
+      </div>
+
+      <!-- File B: Target -->
+      <div class="card">
+        <div class="file-card-header">
+          <div class="file-role-badge">
+            <span class="role-tag target">File B</span>
+            <span>目標檔（新版）</span>
+          </div>
+          <button id="clear-b" class="btn btn-outline btn-sm hidden" type="button">移除檔案</button>
+        </div>
+
+        <div id="dropzone-b" class="dropzone" tabindex="0" role="button" aria-label="上傳目標檔 File B">
+          <input id="input-b" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div id="prompt-b" class="dropzone-prompt">
+            <div class="dropzone-icon">📑</div>
+            <div>拖曳檔案至此，或 <strong>點擊選擇目標檔</strong></div>
+            <div class="dropzone-hint">支援 .xlsx、.xls、.csv 格式</div>
+          </div>
+          <div id="meta-b" class="file-meta hidden">
+            <div class="file-meta-info">
+              <div id="filename-b" class="file-name"></div>
+              <div id="filestats-b" class="file-stats"></div>
+            </div>
+            <span class="btn btn-outline btn-sm">更換檔案</span>
+          </div>
+        </div>
+
+        <div class="file-settings">
+          <div class="form-group">
+            <label class="form-label" for="sheet-b">工作表 (Sheet)</label>
+            <select id="sheet-b" disabled>
+              <option value="">請先載入檔案</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="header-row-b">標題列所在列號</label>
+            <input id="header-row-b" type="number" min="1" value="1" disabled />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Comparison Configuration -->
+    <section class="card" aria-label="比對設定區">
+      <div class="config-grid">
+        <div class="form-group">
+          <span class="form-label">比對模式</span>
+          <div class="segmented-control">
+            <input type="radio" id="mode-pk" name="compare-mode" value="pk" checked />
+            <label for="mode-pk">主鍵比對 (Primary Key)</label>
+            <input type="radio" id="mode-row" name="compare-mode" value="row" />
+            <label for="mode-row">列號比對 (Row Index)</label>
+          </div>
+        </div>
+
+        <div class="form-group" id="pk-selector-group">
+          <label class="form-label" for="pk-column">主鍵欄位（兩表表頭交集）</label>
+          <select id="pk-column" disabled>
+            <option value="">請先載入兩份檔案</option>
+          </select>
+          <div id="pk-hint" class="field-hint">請選擇能唯一識別每筆資料的欄位（如訂單編號、SKU）</div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">資料標準化規則</span>
+          <div class="checkbox-group">
+            <label class="checkbox-item">
+              <input id="opt-trim" type="checkbox" checked />
+              <span>忽略前後空白</span>
+            </label>
+            <label class="checkbox-item">
+              <input id="opt-case" type="checkbox" />
+              <span>忽略英文大小寫</span>
+            </label>
+            <label class="checkbox-item" title="例如將 100、100.0 與 &quot;100&quot; 視為相同數值，並處理浮點數精度誤差">
+              <input id="opt-num" type="checkbox" checked />
+              <span>數值與字串等效比對</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <button id="btn-compare" class="btn btn-primary" type="button" disabled style="width: 100%; padding: 10px 24px;">
+            開始比對
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Warnings & Alignment Notices -->
+    <section id="warnings-section" class="warnings-stack hidden" aria-live="polite"></section>
+
+    <!-- Section 4: Results Dashboard & Diff Table -->
+    <section id="results-section" class="card hidden" aria-label="比對結果區">
+      <!-- Stats Dashboard -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">總筆數</span>
+          <span id="stat-total" class="stat-value">0</span>
+        </div>
+        <div class="stat-card added">
+          <span class="stat-label">新增 (Added)</span>
+          <span id="stat-added" class="stat-value">0</span>
+        </div>
+        <div class="stat-card deleted">
+          <span class="stat-label">刪除 (Deleted)</span>
+          <span id="stat-deleted" class="stat-value">0</span>
+        </div>
+        <div class="stat-card modified">
+          <span class="stat-label">異動 (Modified)</span>
+          <span id="stat-modified" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">無變化 (Unchanged)</span>
+          <span id="stat-unchanged" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <!-- Filter Toolbar & Export -->
+      <div class="results-toolbar">
+        <div class="filter-group" role="group" aria-label="狀態篩選">
+          <button class="filter-btn active" data-filter="all" type="button">全部</button>
+          <button class="filter-btn" data-filter="diff" type="button">僅看差異</button>
+          <button class="filter-btn" data-filter="added" type="button">新增</button>
+          <button class="filter-btn" data-filter="deleted" type="button">刪除</button>
+          <button class="filter-btn" data-filter="modified" type="button">異動</button>
+          <button class="filter-btn" data-filter="unchanged" type="button">無變化</button>
+        </div>
+
+        <div class="toolbar-right">
+          <input id="search-input" class="search-input" type="text" placeholder="搜尋表格內容..." />
+          <button id="btn-export" class="btn btn-success" type="button">
+            ⬇ 匯出比對報告 (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- Diff Table -->
+      <div class="table-container">
+        <table class="diff-table">
+          <thead id="diff-thead"></thead>
+          <tbody id="diff-tbody"></tbody>
+        </table>
+        <div id="table-empty" class="empty-state hidden">
+          沒有符合目前篩選條件的資料列。
+        </div>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div id="pagination-bar" class="pagination-bar hidden">
+        <div id="pagination-summary">顯示第 1 - 100 筆，共 0 筆</div>
+        <div class="pagination-controls">
+          <button id="page-first" class="btn btn-outline btn-sm" type="button">首頁</button>
+          <button id="page-prev" class="btn btn-outline btn-sm" type="button">上一頁</button>
+          <span id="page-indicator" class="page-info">1 / 1</span>
+          <button id="page-next" class="btn btn-outline btn-sm" type="button">下一頁</button>
+          <button id="page-last" class="btn btn-outline btn-sm" type="button">末頁</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    /**
+     * Offline Excel Diff Tool
+     * Pure ES6+ browser-side data engineering architecture.
+     * - O(N) Map-based comparison engine
+     * - Strict offline dependency check for SheetJS (xlsx.full.min.js)
+     * - Edge-case hardening: dates, floating-point precision, empty values, duplicate PKs, misaligned columns
+     * - Frontend pagination (100 rows/page) to protect DOM rendering performance
+     */
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // Application State
+      // =========================================================================
+      const PAGE_SIZE = 100;
+
+      const state = {
+        xlsxAvailable: false,
+        files: {
+          a: createEmptyFileState(),
+          b: createEmptyFileState()
+        },
+        config: {
+          mode: 'pk', // 'pk' | 'row'
+          pkColumn: '',
+          ignoreWhitespace: true,
+          ignoreCase: false,
+          normalizeNumbers: true
+        },
+        diff: null, // { columns, rows, stats, warnings, mode, pkColumn }
+        view: {
+          filter: 'all',
+          search: '',
+          currentPage: 1,
+          filteredRows: []
+        }
+      };
+
+      function createEmptyFileState() {
+        return {
+          fileName: '',
+          fileSize: 0,
+          workbook: null,
+          sheetName: '',
+          headerRow: 1,
+          headers: [],
+          rows: []
+        };
+      }
+
+      // =========================================================================
+      // DOM Element References
+      // =========================================================================
+      const dom = {
+        offlineBanner: document.getElementById('offline-banner'),
+        enginePill: document.getElementById('engine-status-pill'),
+        btnReset: document.getElementById('btn-reset'),
+
+        a: {
+          dropzone: document.getElementById('dropzone-a'),
+          input: document.getElementById('input-a'),
+          prompt: document.getElementById('prompt-a'),
+          meta: document.getElementById('meta-a'),
+          filename: document.getElementById('filename-a'),
+          filestats: document.getElementById('filestats-a'),
+          clearBtn: document.getElementById('clear-a'),
+          sheetSelect: document.getElementById('sheet-a'),
+          headerRowInput: document.getElementById('header-row-a')
+        },
+        b: {
+          dropzone: document.getElementById('dropzone-b'),
+          input: document.getElementById('input-b'),
+          prompt: document.getElementById('prompt-b'),
+          meta: document.getElementById('meta-b'),
+          filename: document.getElementById('filename-b'),
+          filestats: document.getElementById('filestats-b'),
+          clearBtn: document.getElementById('clear-b'),
+          sheetSelect: document.getElementById('sheet-b'),
+          headerRowInput: document.getElementById('header-row-b')
+        },
+
+        modePk: document.getElementById('mode-pk'),
+        modeRow: document.getElementById('mode-row'),
+        pkGroup: document.getElementById('pk-selector-group'),
+        pkSelect: document.getElementById('pk-column'),
+        pkHint: document.getElementById('pk-hint'),
+        optTrim: document.getElementById('opt-trim'),
+        optCase: document.getElementById('opt-case'),
+        optNum: document.getElementById('opt-num'),
+        btnCompare: document.getElementById('btn-compare'),
+
+        warningsSection: document.getElementById('warnings-section'),
+        resultsSection: document.getElementById('results-section'),
+
+        statTotal: document.getElementById('stat-total'),
+        statAdded: document.getElementById('stat-added'),
+        statDeleted: document.getElementById('stat-deleted'),
+        statModified: document.getElementById('stat-modified'),
+        statUnchanged: document.getElementById('stat-unchanged'),
+
+        filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
+        searchInput: document.getElementById('search-input'),
+        btnExport: document.getElementById('btn-export'),
+
+        diffThead: document.getElementById('diff-thead'),
+        diffTbody: document.getElementById('diff-tbody'),
+        tableEmpty: document.getElementById('table-empty'),
+
+        paginationBar: document.getElementById('pagination-bar'),
+        paginationSummary: document.getElementById('pagination-summary'),
+        pageIndicator: document.getElementById('page-indicator'),
+        pageFirst: document.getElementById('page-first'),
+        pagePrev: document.getElementById('page-prev'),
+        pageNext: document.getElementById('page-next'),
+        pageLast: document.getElementById('page-last'),
+
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      // =========================================================================
+      // Initialization & Offline Dependency Check
+      // =========================================================================
+      function init() {
+        checkOfflineDependency();
+        bindEvents();
+      }
+
+      /**
+       * Verify that SheetJS (XLSX) is loaded from the local directory.
+       * Displays a prominent error banner if missing and prevents silent failure.
+       */
+      function checkOfflineDependency() {
+        if (typeof XLSX === 'undefined') {
+          state.xlsxAvailable = false;
+          dom.offlineBanner.classList.remove('hidden');
+          dom.enginePill.textContent = '缺少 xlsx.full.min.js';
+          dom.enginePill.style.background = '#fef2f2';
+          dom.enginePill.style.color = '#b91c1c';
+          dom.enginePill.style.borderColor = '#fecaca';
+          dom.btnCompare.disabled = true;
+          return;
+        }
+        state.xlsxAvailable = true;
+      }
+
+      // =========================================================================
+      // Utility Functions
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+        toast.textContent = message;
+        dom.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 250);
+        }, 3200);
+      }
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBytes(bytes) {
+        if (bytes === 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(1024));
+        return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+      }
+
+      /**
+       * Standardize cell values for display: null, undefined, and whitespace-only strings
+       * are normalized to an empty string so empty cells are treated uniformly.
+       */
+      function cleanDisplayValue(val) {
+        if (val === null || val === undefined) return '';
+        const str = String(val);
+        if (str.trim() === '') return '';
+        return str;
+      }
+
+      /**
+       * Normalize a cell value according to user configuration for comparison.
+       * Handles:
+       * 1. null / undefined / whitespace-only -> ""
+       * 2. Optional leading/trailing whitespace trimming
+       * 3. Optional numeric equivalence & floating-point precision stabilization
+       * 4. Optional case-insensitivity
+       */
+      function normalizeForCompare(val, config) {
+        if (val === null || val === undefined) return '';
+        let str = String(val);
+
+        // Treat whitespace-only strings as empty regardless of trim option
+        if (str.trim() === '') return '';
+
+        if (config.ignoreWhitespace) {
+          str = str.trim();
+        }
+
+        if (config.normalizeNumbers) {
+          const candidate = str.trim();
+          // Strict numeric pattern (integers, decimals, scientific notation)
+          if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(candidate)) {
+            const num = Number(candidate);
+            if (Number.isFinite(num)) {
+              // Stabilize IEEE-754 floating-point precision artifacts (e.g. 0.30000000000000004)
+              // and normalize -0 to 0
+              const stabilized = Number(num.toPrecision(12));
+              return String(Object.is(stabilized, -0) ? 0 : stabilized);
+            }
+          }
+        }
+
+        if (config.ignoreCase) {
+          str = str.toLowerCase();
+        }
+
+        return str;
+      }
+
+      // =========================================================================
+      // Event Binding
+      // =========================================================================
+      function bindEvents() {
+        setupFileZone('a');
+        setupFileZone('b');
+
+        dom.btnReset.addEventListener('click', resetAll);
+
+        // Comparison mode toggle
+        const handleModeChange = () => {
+          state.config.mode = dom.modePk.checked ? 'pk' : 'row';
+          dom.pkGroup.style.opacity = state.config.mode === 'pk' ? '1' : '0.45';
+          dom.pkSelect.disabled = state.config.mode !== 'pk' || dom.pkSelect.options.length === 0 || !state.files.a.workbook || !state.files.b.workbook;
+          updateCompareButtonState();
+        };
+        dom.modePk.addEventListener('change', handleModeChange);
+        dom.modeRow.addEventListener('change', handleModeChange);
+
+        dom.pkSelect.addEventListener('change', () => {
+          state.config.pkColumn = dom.pkSelect.value;
+          updateCompareButtonState();
+        });
+
+        dom.optTrim.addEventListener('change', () => { state.config.ignoreWhitespace = dom.optTrim.checked; });
+        dom.optCase.addEventListener('change', () => { state.config.ignoreCase = dom.optCase.checked; });
+        dom.optNum.addEventListener('change', () => { state.config.normalizeNumbers = dom.optNum.checked; });
+
+        dom.btnCompare.addEventListener('click', runComparison);
+
+        // Filter buttons
+        dom.filterBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            dom.filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.view.filter = btn.dataset.filter;
+            state.view.currentPage = 1;
+            applyFiltersAndRender();
+          });
+        });
+
+        // Debounced search input
+        let searchTimer = null;
+        dom.searchInput.addEventListener('input', () => {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            state.view.search = dom.searchInput.value.trim().toLowerCase();
+            state.view.currentPage = 1;
+            applyFiltersAndRender();
+          }, 180);
+        });
+
+        // Pagination buttons
+        dom.pageFirst.addEventListener('click', () => goToPage(1));
+        dom.pagePrev.addEventListener('click', () => goToPage(state.view.currentPage - 1));
+        dom.pageNext.addEventListener('click', () => goToPage(state.view.currentPage + 1));
+        dom.pageLast.addEventListener('click', () => {
+          const totalPages = Math.max(1, Math.ceil(state.view.filteredRows.length / PAGE_SIZE));
+          goToPage(totalPages);
+        });
+
+        // Export button
+        dom.btnExport.addEventListener('click', exportDiffReport);
+      }
+
+      function setupFileZone(side) {
+        const ui = dom[side];
+
+        ui.dropzone.addEventListener('click', () => {
+          if (!state.xlsxAvailable) {
+            showToast('請先放入 xlsx.full.min.js 並重新整理頁面', 'error');
+            return;
+          }
+          ui.input.click();
+        });
+
+        ui.dropzone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            ui.dropzone.click();
+          }
+        });
+
+        ui.dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (state.xlsxAvailable) ui.dropzone.classList.add('dragover');
+        });
+
+        ui.dropzone.addEventListener('dragleave', () => {
+          ui.dropzone.classList.remove('dragover');
+        });
+
+        ui.dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          ui.dropzone.classList.remove('dragover');
+          if (!state.xlsxAvailable) {
+            showToast('缺少 xlsx.full.min.js，無法解析檔案', 'error');
+            return;
+          }
+          const file = e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) loadFile(side, file);
+        });
+
+        ui.input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) loadFile(side, file);
+          ui.input.value = ''; // Allow re-selecting the same file
+        });
+
+        ui.clearBtn.addEventListener('click', () => clearFile(side));
+
+        ui.sheetSelect.addEventListener('change', () => {
+          state.files[side].sheetName = ui.sheetSelect.value;
+          parseCurrentSheet(side);
+          updatePkOptions();
+          updateCompareButtonState();
+        });
+
+        ui.headerRowInput.addEventListener('change', () => {
+          const val = parseInt(ui.headerRowInput.value, 10);
+          const safeRow = Number.isNaN(val) || val < 1 ? 1 : val;
+          ui.headerRowInput.value = safeRow;
+          state.files[side].headerRow = safeRow;
+          parseCurrentSheet(side);
+          updatePkOptions();
+          updateCompareButtonState();
+        });
+      }
+
+      // =========================================================================
+      // File Reading & Sheet Extraction
+      // =========================================================================
+      function loadFile(side, file) {
+        const validExt = /\.(xlsx|xls|csv)$/i;
+        if (!validExt.test(file.name)) {
+          showToast('不支援的檔案格式，請上傳 .xlsx、.xls 或 .csv 檔案', 'error');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            // Parse workbook; keep cellNF/dates ready for formatted extraction
+            const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+
+            if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+              showToast('檔案中找不到任何工作表', 'error');
+              return;
+            }
+
+            const fileState = state.files[side];
+            fileState.fileName = file.name;
+            fileState.fileSize = file.size;
+            fileState.workbook = workbook;
+            fileState.sheetName = workbook.SheetNames[0];
+            fileState.headerRow = 1;
+
+            // Populate sheet selector
+            const ui = dom[side];
+            ui.sheetSelect.innerHTML = '';
+            workbook.SheetNames.forEach(name => {
+              const opt = document.createElement('option');
+              opt.value = name;
+              opt.textContent = name;
+              ui.sheetSelect.appendChild(opt);
+            });
+
+            ui.sheetSelect.disabled = false;
+            ui.headerRowInput.disabled = false;
+            ui.headerRowInput.value = 1;
+
+            // Update dropzone UI
+            ui.dropzone.classList.add('loaded');
+            ui.prompt.classList.add('hidden');
+            ui.meta.classList.remove('hidden');
+            ui.clearBtn.classList.remove('hidden');
+            ui.filename.textContent = file.name;
+
+            parseCurrentSheet(side);
+            updatePkOptions();
+            updateCompareButtonState();
+            showToast(`已載入 ${side === 'a' ? '基準檔' : '目標檔'}：${file.name}`, 'success');
+          } catch (err) {
+            console.error('Excel parse error:', err);
+            showToast(`解析檔案失敗：${err.message || '檔案可能已損毀或受密碼保護'}`, 'error');
+          }
+        };
+
+        reader.onerror = () => {
+          showToast('讀取檔案時發生錯誤', 'error');
+        };
+
+        reader.readAsArrayBuffer(file);
+      }
+
+      /**
+       * Extract headers and rows from the selected worksheet using the configured header row.
+       * Uses { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' } to ensure
+       * Excel serial dates are converted into readable YYYY-MM-DD strings.
+       */
+      function parseCurrentSheet(side) {
+        const fileState = state.files[side];
+        const ui = dom[side];
+        if (!fileState.workbook || !fileState.sheetName) return;
+
+        const ws = fileState.workbook.Sheets[fileState.sheetName];
+        const matrix = XLSX.utils.sheet_to_json(ws, {
+          header: 1,
+          raw: false,
+          dateNF: 'yyyy-mm-dd',
+          defval: ''
+        });
+
+        const headerIdx = Math.max(0, fileState.headerRow - 1);
+        if (headerIdx >= matrix.length) {
+          fileState.headers = [];
+          fileState.rows = [];
+          ui.filestats.textContent = `${formatBytes(fileState.fileSize)} · 標題列超出工作表範圍 (總列數: ${matrix.length})`;
+          return;
+        }
+
+        // Extract and deduplicate header names
+        const rawHeaderRow = matrix[headerIdx] || [];
+        const headers = [];
+        const headerCount = new Map();
+
+        // Determine max column width across header and data rows
+        let maxCols = rawHeaderRow.length;
+        for (let r = headerIdx + 1; r < matrix.length; r++) {
+          if (matrix[r] && matrix[r].length > maxCols) {
+            maxCols = matrix[r].length;
+          }
+        }
+
+        for (let c = 0; c < maxCols; c++) {
+          let name = cleanDisplayValue(rawHeaderRow[c]).trim();
+          if (!name) {
+            name = `未命名欄位_${c + 1}`;
+          }
+          if (headerCount.has(name)) {
+            const count = headerCount.get(name) + 1;
+            headerCount.set(name, count);
+            name = `${name} (${count})`;
+          } else {
+            headerCount.set(name, 1);
+          }
+          headers.push(name);
+        }
+
+        // Build row objects, skipping completely blank rows
+        const rows = [];
+        for (let r = headerIdx + 1; r < matrix.length; r++) {
+          const rowArr = matrix[r] || [];
+          let hasAnyValue = false;
+          const rowObj = { __excelRow: r + 1 };
+
+          for (let c = 0; c < headers.length; c++) {
+            const cellVal = cleanDisplayValue(rowArr[c]);
+            if (cellVal !== '') hasAnyValue = true;
+            rowObj[headers[c]] = cellVal;
+          }
+
+          if (hasAnyValue) {
+            rows.push(rowObj);
+          }
+        }
+
+        fileState.headers = headers;
+        fileState.rows = rows;
+        ui.filestats.textContent = `${formatBytes(fileState.fileSize)} · ${headers.length} 欄 · ${rows.length.toLocaleString()} 筆資料`;
+      }
+
+      function clearFile(side) {
+        state.files[side] = createEmptyFileState();
+        const ui = dom[side];
+        ui.dropzone.classList.remove('loaded');
+        ui.prompt.classList.remove('hidden');
+        ui.meta.classList.add('hidden');
+        ui.clearBtn.classList.add('hidden');
+        ui.sheetSelect.innerHTML = '<option value="">請先載入檔案</option>';
+        ui.sheetSelect.disabled = true;
+        ui.headerRowInput.value = 1;
+        ui.headerRowInput.disabled = true;
+
+        updatePkOptions();
+        updateCompareButtonState();
+      }
+
+      function resetAll() {
+        clearFile('a');
+        clearFile('b');
+        state.diff = null;
+        state.view.filter = 'all';
+        state.view.search = '';
+        state.view.currentPage = 1;
+        dom.searchInput.value = '';
+        dom.warningsSection.classList.add('hidden');
+        dom.warningsSection.innerHTML = '';
+        dom.resultsSection.classList.add('hidden');
+        dom.filterBtns.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+        showToast('已重設所有檔案與比對結果');
+      }
+
+      /**
+       * Populate Primary Key dropdown with the intersection of headers from File A and File B.
+       */
+      function updatePkOptions() {
+        const headersA = state.files.a.headers;
+        const headersB = state.files.b.headers;
+
+        if (!state.files.a.workbook || !state.files.b.workbook) {
+          dom.pkSelect.innerHTML = '<option value="">請先載入兩份檔案</option>';
+          dom.pkSelect.disabled = true;
+          dom.pkHint.textContent = '請選擇能唯一識別每筆資料的欄位（如訂單編號、SKU）';
+          dom.pkHint.classList.remove('error');
+          state.config.pkColumn = '';
+          return;
+        }
+
+        const setB = new Set(headersB);
+        const intersection = headersA.filter(h => setB.has(h));
+
+        dom.pkSelect.innerHTML = '';
+        if (intersection.length === 0) {
+          dom.pkSelect.innerHTML = '<option value="">兩份檔案無共同表頭欄位</option>';
+          dom.pkSelect.disabled = true;
+          dom.pkHint.textContent = '找不到相同名稱的表頭，請確認「標題列所在列號」是否正確，或改用「列號比對模式」。';
+          dom.pkHint.classList.add('error');
+          state.config.pkColumn = '';
+          return;
+        }
+
+        intersection.forEach(col => {
+          const opt = document.createElement('option');
+          opt.value = col;
+          opt.textContent = col;
+          dom.pkSelect.appendChild(opt);
+        });
+
+        // Preserve previous selection if still valid
+        if (intersection.includes(state.config.pkColumn)) {
+          dom.pkSelect.value = state.config.pkColumn;
+        } else {
+          state.config.pkColumn = intersection[0];
+          dom.pkSelect.value = intersection[0];
+        }
+
+        dom.pkSelect.disabled = state.config.mode !== 'pk';
+        dom.pkHint.textContent = `偵測到 ${intersection.length} 個共同欄位，請選擇唯一鍵`;
+        dom.pkHint.classList.remove('error');
+      }
+
+      function updateCompareButtonState() {
+        const bothLoaded = Boolean(state.files.a.workbook && state.files.b.workbook);
+        const pkValid = state.config.mode === 'row' || Boolean(state.config.pkColumn);
+        dom.btnCompare.disabled = !(state.xlsxAvailable && bothLoaded && pkValid);
+      }
+
+      // =========================================================================
+      // Core O(N) Comparison Engine
+      // =========================================================================
+      function runComparison() {
+        try {
+          const t0 = performance.now();
+          const fileA = state.files.a;
+          const fileB = state.files.b;
+          const config = { ...state.config };
+
+          // 1. Align columns by header name
+          const setA = new Set(fileA.headers);
+          const setB = new Set(fileB.headers);
+          const onlyInA = fileA.headers.filter(h => !setB.has(h));
+          const onlyInB = fileB.headers.filter(h => !setA.has(h));
+
+          // Unified column order: PK first (if PK mode), then File A columns, then File B-only columns
+          const orderedNames = [];
+          if (config.mode === 'pk' && config.pkColumn) {
+            orderedNames.push(config.pkColumn);
+          }
+          fileA.headers.forEach(h => {
+            if (!orderedNames.includes(h)) orderedNames.push(h);
+          });
+          fileB.headers.forEach(h => {
+            if (!orderedNames.includes(h)) orderedNames.push(h);
+          });
+
+          const columns = orderedNames.map(name => ({
+            name,
+            source: setA.has(name) && setB.has(name) ? 'both' : setA.has(name) ? 'onlyA' : 'onlyB',
+            isPk: config.mode === 'pk' && name === config.pkColumn
+          }));
+
+          const warnings = {
+            onlyInA,
+            onlyInB,
+            dupKeysA: [],
+            dupKeysB: [],
+            emptyPkA: 0,
+            emptyPkB: 0
+          };
+
+          const resultRows = [];
+          const stats = { total: 0, added: 0, deleted: 0, modified: 0, unchanged: 0 };
+
+          if (config.mode === 'pk') {
+            compareByPrimaryKey(fileA.rows, fileB.rows, columns, config, warnings, resultRows, stats);
+          } else {
+            compareByRowIndex(fileA.rows, fileB.rows, columns, config, resultRows, stats);
+          }
+
+          stats.total = resultRows.length;
+
+          state.diff = {
+            columns,
+            rows: resultRows,
+            stats,
+            warnings,
+            mode: config.mode,
+            pkColumn: config.pkColumn
+          };
+
+          // Reset view filters to "all" (or keep current) and render
+          state.view.currentPage = 1;
+          renderWarnings(warnings);
+          renderStats(stats);
+          renderTableHeader(columns, config.mode);
+          applyFiltersAndRender();
+
+          dom.resultsSection.classList.remove('hidden');
+          const elapsed = (performance.now() - t0).toFixed(1);
+          showToast(`比對完成！共 ${stats.total.toLocaleString()} 筆資料（耗時 ${elapsed} ms）`, 'success');
+        } catch (err) {
+          console.error('Comparison error:', err);
+          showToast(`比對過程發生錯誤：${err.message}`, 'error');
+        }
+      }
+
+      /**
+       * O(N) Primary Key comparison using Map.
+       * Duplicate PKs are explicitly detected, reported in warnings, and given a unique internal
+       * occurrence suffix so that NO rows are silently overwritten or dropped.
+       */
+      function compareByPrimaryKey(rowsA, rowsB, columns, config, warnings, resultRows, stats) {
+        const pkCol = config.pkColumn;
+
+        const buildIndexedMap = (rows, sideLabel) => {
+          const map = new Map();
+          const keyCounts = new Map();
+          const duplicateDisplayKeys = new Set();
+          let emptyCount = 0;
+
+          for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const rawPk = cleanDisplayValue(row[pkCol]);
+            let normPk = normalizeForCompare(rawPk, config);
+
+            if (normPk === '') {
+              emptyCount++;
+              // Assign deterministic synthetic key so empty-PK rows are still visible
+              normPk = `__EMPTY_PK_${sideLabel}_ROW_${row.__excelRow}`;
+              map.set(normPk, row);
+              continue;
+            }
+
+            if (keyCounts.has(normPk)) {
+              const occurrence = keyCounts.get(normPk) + 1;
+              keyCounts.set(normPk, occurrence);
+              duplicateDisplayKeys.add(rawPk);
+              // Keep subsequent duplicate rows under a distinct composite key to prevent silent overwrite
+              map.set(`${normPk}__DUP_${occurrence}`, row);
+            } else {
+              keyCounts.set(normPk, 1);
+              map.set(normPk, row);
+            }
+          }
+
+          return { map, duplicates: Array.from(duplicateDisplayKeys), emptyCount };
+        };
+
+        const indexedA = buildIndexedMap(rowsA, 'A');
+        const indexedB = buildIndexedMap(rowsB, 'B');
+
+        warnings.dupKeysA = indexedA.duplicates;
+        warnings.dupKeysB = indexedB.duplicates;
+        warnings.emptyPkA = indexedA.emptyCount;
+        warnings.emptyPkB = indexedB.emptyCount;
+
+        // Pass 1: Iterate Map A -> find Deleted, Modified, Unchanged (O(N))
+        for (const [key, rowA] of indexedA.map.entries()) {
+          if (indexedB.map.has(key)) {
+            const rowB = indexedB.map.get(key);
+            const rowDiff = evaluateRowDifference(rowA, rowB, columns, config);
+            stats[rowDiff.status]++;
+            resultRows.push(rowDiff);
+          } else {
+            stats.deleted++;
+            resultRows.push({
+              status: 'deleted',
+              refInfo: `舊版第 ${rowA.__excelRow} 列`,
+              rowA,
+              rowB: null,
+              changedCols: new Set()
+            });
+          }
+        }
+
+        // Pass 2: Iterate Map B -> find Added (O(N))
+        for (const [key, rowB] of indexedB.map.entries()) {
+          if (!indexedA.map.has(key)) {
+            stats.added++;
+            resultRows.push({
+              status: 'added',
+              refInfo: `新版第 ${rowB.__excelRow} 列`,
+              rowA: null,
+              rowB,
+              changedCols: new Set()
+            });
+          }
+        }
+      }
+
+      /**
+       * O(N) Row Index comparison.
+       */
+      function compareByRowIndex(rowsA, rowsB, columns, config, resultRows, stats) {
+        const maxLen = Math.max(rowsA.length, rowsB.length);
+        for (let i = 0; i < maxLen; i++) {
+          const rowA = rowsA[i] || null;
+          const rowB = rowsB[i] || null;
+
+          if (rowA && !rowB) {
+            stats.deleted++;
+            resultRows.push({
+              status: 'deleted',
+              refInfo: `第 ${i + 1} 筆 (舊版列 ${rowA.__excelRow})`,
+              rowA,
+              rowB: null,
+              changedCols: new Set()
+            });
+          } else if (!rowA && rowB) {
+            stats.added++;
+            resultRows.push({
+              status: 'added',
+              refInfo: `第 ${i + 1} 筆 (新版列 ${rowB.__excelRow})`,
+              rowA: null,
+              rowB,
+              changedCols: new Set()
+            });
+          } else {
+            const rowDiff = evaluateRowDifference(rowA, rowB, columns, config, i + 1);
+            stats[rowDiff.status]++;
+            resultRows.push(rowDiff);
+          }
+        }
+      }
+
+      /**
+       * Compare all unified columns between a matched pair of rows.
+       */
+      function evaluateRowDifference(rowA, rowB, columns, config, seqIndex = null) {
+        const changedCols = new Set();
+
+        for (let c = 0; c < columns.length; c++) {
+          const colName = columns[c].name;
+          const valA = rowA[colName] !== undefined ? rowA[colName] : '';
+          const valB = rowB[colName] !== undefined ? rowB[colName] : '';
+
+          const normA = normalizeForCompare(valA, config);
+          const normB = normalizeForCompare(valB, config);
+
+          if (normA !== normB) {
+            changedCols.add(colName);
+          }
+        }
+
+        const status = changedCols.size > 0 ? 'modified' : 'unchanged';
+        const refInfo = seqIndex !== null
+          ? `第 ${seqIndex} 筆 (列 ${rowA.__excelRow} / ${rowB.__excelRow})`
+          : `舊列 ${rowA.__excelRow} ↔ 新列 ${rowB.__excelRow}`;
+
+        return { status, refInfo, rowA, rowB, changedCols };
+      }
+
+      // =========================================================================
+      // Rendering: Warnings, Stats, Table, Pagination
+      // =========================================================================
+      function renderWarnings(warnings) {
+        dom.warningsSection.innerHTML = '';
+        const alerts = [];
+
+        // Duplicate Primary Keys warning
+        if (warnings.dupKeysA.length > 0 || warnings.dupKeysB.length > 0) {
+          const box = document.createElement('div');
+          box.className = 'alert-box alert-warning';
+          let html = `<div class="alert-title">⚠️ 偵測到重複的主鍵值（為避免資料漏比，系統已保留所有重複列並獨立比對）</div>`;
+
+          if (warnings.dupKeysA.length > 0) {
+            const sample = warnings.dupKeysA.slice(0, 20);
+            const more = warnings.dupKeysA.length > 20 ? ` ...等共 ${warnings.dupKeysA.length} 個` : '';
+            html += `<div><strong>基準檔 (File A) 重複主鍵：</strong></div>`;
+            html += `<div class="key-pill-list">${sample.map(k => `<span class="key-pill">${escapeHtml(k)}</span>`).join('')}${more ? `<span>${more}</span>` : ''}</div>`;
+          }
+          if (warnings.dupKeysB.length > 0) {
+            const sample = warnings.dupKeysB.slice(0, 20);
+            const more = warnings.dupKeysB.length > 20 ? ` ...等共 ${warnings.dupKeysB.length} 個` : '';
+            html += `<div><strong>目標檔 (File B) 重複主鍵：</strong></div>`;
+            html += `<div class="key-pill-list">${sample.map(k => `<span class="key-pill">${escapeHtml(k)}</span>`).join('')}${more ? `<span>${more}</span>` : ''}</div>`;
+          }
+          box.innerHTML = html;
+          alerts.push(box);
+        }
+
+        // Empty PK warning
+        if (warnings.emptyPkA > 0 || warnings.emptyPkB > 0) {
+          const box = document.createElement('div');
+          box.className = 'alert-box alert-warning';
+          box.innerHTML = `
+            <div class="alert-title">⚠️ 偵測到空白主鍵資料列</div>
+            <div>基準檔有 <strong>${warnings.emptyPkA}</strong> 筆、目標檔有 <strong>${warnings.emptyPkB}</strong> 筆資料的主鍵欄位為空值，已各自保留並標記為刪除或新增。</div>
+          `;
+          alerts.push(box);
+        }
+
+        // Column alignment notice
+        if (warnings.onlyInA.length > 0 || warnings.onlyInB.length > 0) {
+          const box = document.createElement('div');
+          box.className = 'alert-box alert-info';
+          let html = `<div class="alert-title">ℹ️ 欄位結構差異（已自動依「表頭名稱」對齊）</div>`;
+          if (warnings.onlyInA.length > 0) {
+            html += `<div class="key-pill-list"><strong>僅存在於基準檔 (舊版)：</strong> ${warnings.onlyInA.map(c => `<span class="key-pill col-pill-a">${escapeHtml(c)}</span>`).join('')}</div>`;
+          }
+          if (warnings.onlyInB.length > 0) {
+            html += `<div class="key-pill-list"><strong>僅存在於目標檔 (新版)：</strong> ${warnings.onlyInB.map(c => `<span class="key-pill col-pill-b">${escapeHtml(c)}</span>`).join('')}</div>`;
+          }
+          box.innerHTML = html;
+          alerts.push(box);
+        }
+
+        if (alerts.length > 0) {
+          alerts.forEach(a => dom.warningsSection.appendChild(a));
+          dom.warningsSection.classList.remove('hidden');
+        } else {
+          dom.warningsSection.classList.add('hidden');
+        }
+      }
+
+      function renderStats(stats) {
+        dom.statTotal.textContent = stats.total.toLocaleString();
+        dom.statAdded.textContent = stats.added.toLocaleString();
+        dom.statDeleted.textContent = stats.deleted.toLocaleString();
+        dom.statModified.textContent = stats.modified.toLocaleString();
+        dom.statUnchanged.textContent = stats.unchanged.toLocaleString();
+      }
+
+      function renderTableHeader(columns) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <th>比對狀態</th>
+          <th>來源列號</th>
+          ${columns.map(col => {
+            let tag = '';
+            if (col.isPk) tag = `<span class="th-tag th-tag-pk">主鍵</span>`;
+            else if (col.source === 'onlyA') tag = `<span class="th-tag th-tag-a">僅舊版</span>`;
+            else if (col.source === 'onlyB') tag = `<span class="th-tag th-tag-b">僅新版</span>`;
+            return `<th>${escapeHtml(col.name)}${tag}</th>`;
+          }).join('')}
+        `;
+        dom.diffThead.innerHTML = '';
+        dom.diffThead.appendChild(tr);
+      }
+
+      /**
+       * Filter rows by status and search keyword, then render only the active page (100 rows max).
+       */
+      function applyFiltersAndRender() {
+        if (!state.diff) return;
+
+        const { filter, search } = state.view;
+        const { rows, columns } = state.diff;
+
+        const filtered = rows.filter(item => {
+          if (filter === 'diff' && item.status === 'unchanged') return false;
+          if (filter !== 'all' && filter !== 'diff' && item.status !== filter) return false;
+
+          if (search) {
+            // Check refInfo or any column value in rowA / rowB
+            if (item.refInfo.toLowerCase().includes(search)) return true;
+            for (let i = 0; i < columns.length; i++) {
+              const col = columns[i].name;
+              const vA = item.rowA && item.rowA[col] ? String(item.rowA[col]).toLowerCase() : '';
+              const vB = item.rowB && item.rowB[col] ? String(item.rowB[col]).toLowerCase() : '';
+              if (vA.includes(search) || vB.includes(search)) return true;
+            }
+            return false;
+          }
+          return true;
+        });
+
+        state.view.filteredRows = filtered;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (state.view.currentPage > totalPages) {
+          state.view.currentPage = totalPages;
+        }
+
+        renderCurrentPage();
+      }
+
+      function goToPage(pageNum) {
+        const totalPages = Math.max(1, Math.ceil(state.view.filteredRows.length / PAGE_SIZE));
+        const target = Math.min(Math.max(1, pageNum), totalPages);
+        if (target === state.view.currentPage) return;
+        state.view.currentPage = target;
+        renderCurrentPage();
+      }
+
+      function renderCurrentPage() {
+        const filtered = state.view.filteredRows;
+        const columns = state.diff.columns;
+        dom.diffTbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          dom.tableEmpty.classList.remove('hidden');
+          dom.paginationBar.classList.add('hidden');
+          return;
+        }
+
+        dom.tableEmpty.classList.add('hidden');
+
+        // Frontend pagination protection: render at most PAGE_SIZE (100) rows in DOM
+        const totalCount = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+        const startIdx = (state.view.currentPage - 1) * PAGE_SIZE;
+        const endIdx = Math.min(startIdx + PAGE_SIZE, totalCount);
+        const pageSlice = filtered.slice(startIdx, endIdx);
+
+        const fragment = document.createDocumentFragment();
+        const statusMeta = {
+          added: { label: '新增', cls: 'badge-added' },
+          deleted: { label: '刪除', cls: 'badge-deleted' },
+          modified: { label: '異動', cls: 'badge-modified' },
+          unchanged: { label: '無變化', cls: 'badge-unchanged' }
+        };
+
+        for (let i = 0; i < pageSlice.length; i++) {
+          const item = pageSlice[i];
+          const tr = document.createElement('tr');
+          tr.className = `row-${item.status}`;
+
+          const badge = statusMeta[item.status];
+          let rowHtml = `
+            <td><span class="status-badge ${badge.cls}">${badge.label}</span></td>
+            <td style="white-space:nowrap; color: var(--text-muted); font-size: 12px;">${escapeHtml(item.refInfo)}</td>
+          `;
+
+          for (let c = 0; c < columns.length; c++) {
+            const colName = columns[c].name;
+            if (item.status === 'modified' && item.changedCols.has(colName)) {
+              const oldVal = item.rowA ? cleanDisplayValue(item.rowA[colName]) : '';
+              const newVal = item.rowB ? cleanDisplayValue(item.rowB[colName]) : '';
+              const oldDisplay = oldVal === '' ? '<span class="val-empty">(空值)</span>' : escapeHtml(oldVal);
+              const newDisplay = newVal === '' ? '<span class="val-empty">(空值)</span>' : escapeHtml(newVal);
+              rowHtml += `
+                <td class="cell-changed">
+                  <div class="diff-cell-wrap">
+                    <span class="val-old">${oldDisplay}</span>
+                    <span class="val-arrow">→</span>
+                    <span class="val-new">${newDisplay}</span>
+                  </div>
+                </td>
+              `;
+            } else {
+              const sourceRow = item.status === 'deleted' ? item.rowA : (item.rowB || item.rowA);
+              const val = sourceRow ? cleanDisplayValue(sourceRow[colName]) : '';
+              rowHtml += `<td>${escapeHtml(val)}</td>`;
+            }
+          }
+
+          tr.innerHTML = rowHtml;
+          fragment.appendChild(tr);
+        }
+
+        dom.diffTbody.appendChild(fragment);
+
+        // Update pagination bar
+        if (totalCount > PAGE_SIZE) {
+          dom.paginationBar.classList.remove('hidden');
+          dom.paginationSummary.textContent = `顯示第 ${(startIdx + 1).toLocaleString()} - ${endIdx.toLocaleString()} 筆，共 ${totalCount.toLocaleString()} 筆（每頁 ${PAGE_SIZE} 筆）`;
+          dom.pageIndicator.textContent = `第 ${state.view.currentPage} / ${totalPages} 頁`;
+          dom.pageFirst.disabled = state.view.currentPage === 1;
+          dom.pagePrev.disabled = state.view.currentPage === 1;
+          dom.pageNext.disabled = state.view.currentPage === totalPages;
+          dom.pageLast.disabled = state.view.currentPage === totalPages;
+        } else {
+          dom.paginationBar.classList.remove('hidden');
+          dom.paginationSummary.textContent = `共顯示 ${totalCount.toLocaleString()} 筆資料`;
+          dom.pageIndicator.textContent = `第 1 / 1 頁`;
+          dom.pageFirst.disabled = true;
+          dom.pagePrev.disabled = true;
+          dom.pageNext.disabled = true;
+          dom.pageLast.disabled = true;
+        }
+      }
+
+      // =========================================================================
+      // One-Click Excel Report Export
+      // =========================================================================
+      function exportDiffReport() {
+        if (!state.xlsxAvailable || !state.diff) {
+          showToast('目前沒有可匯出的比對結果', 'error');
+          return;
+        }
+
+        try {
+          const statusLabelMap = {
+            added: '新增',
+            deleted: '刪除',
+            modified: '異動',
+            unchanged: '無變化'
+          };
+
+          const { columns, rows } = state.diff;
+          const exportRows = rows.map(item => {
+            const record = {
+              '比對狀態': statusLabelMap[item.status],
+              '來源列號': item.refInfo
+            };
+
+            for (let c = 0; c < columns.length; c++) {
+              const colName = columns[c].name;
+              if (item.status === 'modified' && item.changedCols.has(colName)) {
+                const oldVal = item.rowA ? cleanDisplayValue(item.rowA[colName]) : '';
+                const newVal = item.rowB ? cleanDisplayValue(item.rowB[colName]) : '';
+                record[colName] = `${oldVal === '' ? '(空值)' : oldVal} → ${newVal === '' ? '(空值)' : newVal}`;
+              } else {
+                const sourceRow = item.status === 'deleted' ? item.rowA : (item.rowB || item.rowA);
+                record[colName] = sourceRow ? cleanDisplayValue(sourceRow[colName]) : '';
+              }
+            }
+            return record;
+          });
+
+          const ws = XLSX.utils.json_to_sheet(exportRows);
+
+          // Set readable column widths based on header length
+          const colWidths = [
+            { wch: 12 },
+            { wch: 22 },
+            ...columns.map(c => ({ wch: Math.min(Math.max(c.name.length * 2 + 4, 14), 40) }))
+          ];
+          ws['!cols'] = colWidths;
+
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, '比對結果');
+
+          // Generate timestamped filename: diff_report_YYYYMMDD_HHMM.xlsx
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const timestamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+          const filename = `diff_report_${timestamp}.xlsx`;
+
+          XLSX.writeFile(wb, filename);
+          showToast(`已成功匯出報告：${filename}`, 'success');
+        } catch (err) {
+          console.error('Export error:', err);
+          showToast(`匯出報告失敗：${err.message}`, 'error');
+        }
+      }
+
+      // Boot application when DOM is ready
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

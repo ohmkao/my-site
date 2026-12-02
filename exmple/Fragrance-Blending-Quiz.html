@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香氛調香測驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, elegant boutique counter; few hues, lots of air
+   IDEA: a perfumer's glass bottle that fills layer by layer as you answer
+   PICTURE: one large glass bottle; each answer pours a tinted layer in
+   COLOUR and TYPE: white ground, near-black ink, deep rose accent; Noto Serif TC + Noto Sans TC
+   LAYOUT: bottle stage left, question panel right; stacks bottle-on-top below 760px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121113);--ink:light-dark(#151515,#f1eeea);--mute:light-dark(#6b6b6b,#a39f9a);
+  --line:light-dark(#e6e3df,#2c2a2d);--card:light-dark(#faf9f7,#1b1a1c);--acc:light-dark(#a3334f,#e07a94);
+  --glass:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:center;min-height:100vh}
+.stage{position:relative;display:grid;place-items:center;padding:24px 0 8px;min-height:520px}
+.stage::before{content:"";position:absolute;inset:8% 6% 4%;border-radius:50%;background:radial-gradient(closest-side,var(--tint,#f3e9ea),transparent);opacity:.75;transition:background .8s}
+.bottle{position:relative;width:min(240px,62vw);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 30px 30px rgba(0,0,0,.12))}
+.cap{width:38%;aspect-ratio:1/.95;background:linear-gradient(90deg,#000,#2a2a2a 40%,#0b0b0b);border-radius:6px 6px 3px 3px}
+.neck{width:28%;height:12px;background:linear-gradient(90deg,#d8d6d2,#f6f5f2,#cfcdc9);opacity:.8}
+.glass{position:relative;width:100%;aspect-ratio:1/1.12;border-radius:18px 18px 22px 22px;background:var(--glass);border:1.5px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14));overflow:hidden;display:flex;flex-direction:column-reverse;padding:7%}
+.glass::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,.55) 0 6%,transparent 14% 84%,rgba(255,255,255,.35) 92%);pointer-events:none}
+.layer{height:0;flex:none;border-radius:4px;transition:height .7s cubic-bezier(.2,.8,.2,1),background .8s;margin-top:2px}
+.layer.on{height:calc((100% - 10px)/5)}
+.label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;padding:12px 6px;background:#fff;color:#111;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.08);z-index:2}
+.label small{display:block;font-size:13px;letter-spacing:.02em;color:#555;line-height:1.2}
+.label b{display:block;font:700 clamp(14px,3.4vw,19px)/1.15 "Noto Serif TC",serif;margin:4px 0;letter-spacing:.06em}
+.panel{min-height:480px;display:flex;flex-direction:column;justify-content:center}
+h1,h2{font-family:"Noto Serif TC",serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.6vw,36px)}
+.lead{color:var(--mute);max-width:34em;margin:0 0 28px}
+.btn{min-height:48px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.dots{display:flex;gap:8px}.dots i{width:28px;height:4px;border-radius:2px;background:var(--line);transition:background .4s}.dots i.on{background:var(--ink)}
+.back{background:none;border:0;color:var(--mute);cursor:pointer;min-height:44px;padding:0 4px}.back:disabled{visibility:hidden}
+.step{font-size:14px;color:var(--mute);margin:0 0 6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:76px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .2s,transform .2s}
+.opt:hover{border-color:var(--ink);transform:translateY(-2px)}
+.opt .sw{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.opt b{display:block;font-weight:500}.opt span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.opt kbd{margin-left:auto;font:13px "Noto Sans TC";color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.fade{animation:in .45s ease both}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.match{display:flex;align-items:baseline;gap:10px;margin:4px 0 16px}
+.match strong{font:700 clamp(40px,6vw,60px)/1 "Noto Serif TC",serif;color:var(--acc)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0}
+.notes div{padding:12px 10px 12px 0}.notes small{display:block;font-size:13px;color:var(--mute)}
+.price{font-weight:500;white-space:nowrap;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.alt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.alt button{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:none;cursor:pointer;text-align:left;min-height:56px}
+.alt .sw{width:22px;height:22px;border-radius:50%;flex:none}
+.alt span{font-size:13px;color:var(--mute);margin-left:auto;white-space:nowrap}
+.fine{font-size:13px;color:var(--mute);margin-top:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;gap:8px;min-height:0}.stage{min-height:0;padding-top:0}.bottle{width:min(170px,46vw)}.panel{min-height:0}}
+@media(max-width:480px){.opts,.alt{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.notes div{padding:8px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="stage" aria-hidden="true">
+    <div class="bottle">
+      <div class="cap"></div><div class="neck"></div>
+      <div class="glass" id="glass">
+        <div class="label"><small id="lblTop">ATELIER · AURE</small><b id="lblName">L'EAU</b><small>PARIS</small></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const SCENTS={
+  rose:{name:"晨霧玫瑰",fr:"ROSE BRUME",c:"#f2c4cf",notes:["粉紅胡椒","大馬士革玫瑰","白麝香"],desc:"清晨帶露的玫瑰，柔和、明亮，適合想被溫柔記住的你。"},
+  riviera:{name:"海岸日光",fr:"CÔTE SOLEIL",c:"#f2d6b5",notes:["甜橙","橙花","杏仁"],desc:"南方海岸的午後陽光，溫暖而愉悅，像一場不趕時間的假期。"},
+  canal:{name:"運河琥珀",fr:"AMBRE CANAL",c:"#e5cfa6",notes:["鳶尾","琥珀","安息香"],desc:"黃昏水面的金色反光，沉穩、華麗，帶一點神祕。"},
+  forest:{name:"林間苔蘚",fr:"MOUSSE FORÊT",c:"#c9d8bd",notes:["杜松","雪松","橡木苔"],desc:"雨後步道的木質氣息，安靜而有份量，給喜歡獨處的人。"},
+  citrus:{name:"柑橘浪花",fr:"AGRUME VAGUE",c:"#f4e7a0",notes:["檸檬","薄荷","海鹽"],desc:"一口氣衝上來的清爽，俐落、乾淨，適合每天的開始。"},
+  tea:{name:"雪境白茶",fr:"THÉ NEIGE",c:"#dfe3ea",notes:["西洋梨","白茶","白麝香"],desc:"靠近才聞得到的淡淡茶香，安靜、透明，像冬日的第一場雪。"}
+};
+const Q=[
+  {q:"理想的週末早晨是？",o:[["花市散步","挑一束當季的花",{rose:2,tea:1}],["海邊咖啡","吹著風看浪",{riviera:2,citrus:1}],["美術館","在展廳慢慢走",{canal:2,rose:1}],["山上步道","往林子深處去",{forest:2,tea:1}]]},
+  {q:"選一種你喜歡的光線",o:[["晨霧柔光","還沒完全醒來的天色",{rose:2,tea:1}],["正午陽光","乾淨、明亮、直接",{citrus:2,riviera:1}],["黃昏金光","斜斜地照進房間",{canal:2,riviera:1}],["林蔭光斑","葉子間灑下來的光",{forest:2}]]},
+  {q:"衣櫃裡最常穿的是？",o:[["柔軟針織","寬鬆、舒服",{tea:2,rose:1}],["白色亞麻襯衫","簡單、透氣",{citrus:2,riviera:1}],["絲質單品","有光澤的垂墜感",{canal:2,rose:1}],["工裝外套","耐穿、口袋很多",{forest:2,citrus:1}]]},
+  {q:"你希望香氣的存在感是？",o:[["靠近才聞到","只留給身邊的人",{tea:2,forest:1}],["清爽俐落","擦肩而過的一陣風",{citrus:2}],["溫暖包覆","像一條圍巾",{canal:2}],["甜美明亮","讓人心情變好",{rose:2,riviera:1}]]},
+  {q:"下一趟旅行想去？",o:[["京都","寺院與抹茶",{tea:2,forest:1}],["南法","薰衣草與海岸線",{riviera:2,rose:1}],["威尼斯","運河與老宅",{canal:2}],["冰島","冰川與黑沙灘",{citrus:1,forest:1,tea:1}]]}
+];
+const $=s=>document.querySelector(s);
+const panel=$("#panel"),glass=$("#glass"),stage=$(".stage");
+let picks=[];
+const layers=Q.map(()=>{const d=document.createElement("div");d.className="layer";glass.appendChild(d);return d});
+const topOf=w=>Object.entries(w).sort((a,b)=>b[1]-a[1])[0][0];
+
+function paintBottle(tint){
+  layers.forEach((l,i)=>{const p=picks[i];l.classList.toggle("on",p!=null);if(p!=null)l.style.background=tint||SCENTS[topOf(Q[i].o[p][2])].c});
+  stage.style.setProperty("--tint",tint||(picks.length?SCENTS[topOf(Q[picks.length-1].o[picks[picks.length-1]][2])].c:"#f3e9ea"));
+}
+function setLabel(s){$("#lblName").textContent=s?s.fr:"L'EAU"}
+
+function intro(){
+  picks=[];paintBottle();setLabel();
+  panel.innerHTML=`<div class="fade"><h1>調一瓶屬於你的香氛</h1>
+  <p class="lead">回答 5 個關於日常的小問題，每個選擇都會在瓶中倒入一層顏色。最後揭曉六款香氛中最適合你的那一瓶。</p>
+  <button class="btn" id="go">開始調香</button>
+  <p class="fine">約 1 分鐘。可用鍵盤 1–4 作答。</p></div>`;
+  $("#go").onclick=()=>ask(0);$("#go").focus();
+}
+
+function ask(i){
+  const q=Q[i];
+  panel.innerHTML=`<div class="fade">
+  <div class="top"><button class="back" id="back" ${i?"":"disabled"}>← 上一題</button>
+  <div class="dots">${Q.map((_,k)=>`<i class="${k<i?"on":""}"></i>`).join("")}</div></div>
+  <p class="step">第 ${i+1} 題，共 ${Q.length} 題</p><h2>${q.q}</h2>
+  <div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="sw" style="background:${SCENTS[topOf(o[2])].c}"></span><span><b>${o[0]}</b><span>${o[1]}</span></span><kbd>${k+1}</kbd></button>`).join("")}</div></div>`;
+  panel.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(i,+b.dataset.k));
+  $("#back").onclick=()=>{picks.length=i-1;paintBottle();ask(i-1)};
+  panel.querySelector(".opt").focus({preventScroll:true});
+}
+
+function choose(i,k){
+  picks[i]=k;picks.length=i+1;paintBottle();
+  setTimeout(()=>i+1<Q.length?ask(i+1):result(),420);
+}
+
+function score(){
+  const s=Object.fromEntries(Object.keys(SCENTS).map(k=>[k,0]));
+  picks.forEach((p,i)=>{for(const [k,v] of Object.entries(Q[i].o[p][2]))s[k]+=v});
+  return Object.entries(s).sort((a,b)=>b[1]-a[1]);
+}
+
+function result(focusKey){
+  const ranked=score();
+  const key=focusKey||ranked[0][0],sc=SCENTS[key];
+  const pct=v=>Math.min(99,Math.round(50+v*5));
+  const mine=ranked.find(r=>r[0]===key)[1];
+  paintBottle(sc.c);setLabel(sc);
+  const alts=ranked.filter(r=>r[0]!==key).slice(0,2);
+  panel.innerHTML=`<div class="fade">
+  <p class="step">${focusKey?"也很適合你":"你的命定香氛"}</p>
+  <h1>${sc.name}</h1>
+  <div class="match"><strong>${pct(mine)}%</strong><span>契合度</span></div>
+  <p class="lead" style="margin-bottom:0">${sc.desc}</p>
+  <div class="notes"><div><small>前調</small>${sc.notes[0]}</div><div><small>中調</small>${sc.notes[1]}</div><div><small>後調</small>${sc.notes[2]}</div></div>
+  <div class="row"><span class="price">NT$ 4,300 起</span><button class="btn" id="cart">加入購物車</button><button class="btn ghost" id="again">重新調香</button></div>
+  <div class="alt">${alts.map(([k,v])=>`<button data-k="${k}"><span class="sw" style="background:${SCENTS[k].c}"></span>${SCENTS[k].name}<span>${pct(v)}%</span></button>`).join("")}</div>
+  <p class="fine">品牌、品名與價格皆為範例資料。</p></div>`;
+  $("#cart").onclick=()=>toast(`已將「${sc.name}」加入購物車`);
+  $("#again").onclick=intro;
+  panel.querySelectorAll(".alt button").forEach(b=>b.onclick=()=>result(b.dataset.k));
+}
+
+let tt;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)}
+
+document.addEventListener("keydown",e=>{
+  const n=+e.key;if(!(n>=1&&n<=4))return;
+  const b=panel.querySelector(`.opt[data-k="${n-1}"]`);if(b)b.click();
+});
+intro();
+}
+</script>
+</body>
+</html>

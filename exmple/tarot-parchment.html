@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>塔羅占卜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, handmade, old-book; ink on parchment, one oxblood accent
+   IDEA: a reader's parchment cloth and a hand-inked deck laid on it
+   PICTURE: the spread itself, cards dealt into position and flipped by hand
+   COLOUR and TYPE: parchment, iron-gall ink, oxblood, faded gold; LXGW WenKai TC + IM Fell English
+   LAYOUT: modest title, the table (controls, deck, spread), the reading in one column, then about the app */
+:root{color-scheme:light;--bg:#e9dab4;--cloth:#dcc596;--panel:#efe1bc;--line:#b39563;--ink:#3a2817;--mute:#6e583b;--gold:#8a6a2c;--red:#8a2a1c;--cw:clamp(70px,14vw,118px);
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+html{background:#e2cd9f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--grain),radial-gradient(ellipse at 50% 0%,#f2e6c6 0%,var(--bg) 55%,#d9c08c 100%);background-attachment:scroll;color:var(--ink);font:17px/1.8 "LXGW WenKai TC","Kaiti TC","DFKai-SB","BiauKai",serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(36px,5.4vw,52px);line-height:1.05;margin:0;letter-spacing:.12em;font-weight:700;color:var(--ink)}
+.sub{margin:8px 0 0;color:var(--mute);font-size:16px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--mute);text-decoration:none;padding:10px 16px;border-radius:999px;border:1px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.api{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:0 10px;margin-left:4px;color:var(--mute);white-space:nowrap}
+.api::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--line);vertical-align:1px}
+.api[data-s=on]::before{background:#4f7a3a}.api[data-s=off]::before{background:var(--red)}
+.table{background:var(--grain),radial-gradient(ellipse at 50% 35%,#e6d2a6 0%,var(--cloth) 60%,#c9ad78 100%);border-block:1.5px solid var(--ink);box-shadow:inset 0 0 60px rgba(90,60,20,.25)}
+.ctl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 32px;margin-bottom:26px}
+.ctl label.q{display:block;font-size:15px;color:var(--mute);margin-bottom:6px}
+textarea{width:100%;min-height:80px;resize:vertical;background:#f5ead0;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:16px}
+.grp{margin-bottom:12px}
+.grp>span{display:block;font-size:15px;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:rgba(245,234,208,.6);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:16px}
+.chip[aria-pressed=true]{background:var(--ink);color:#f3e6c4;border-color:var(--ink)}
+.tog{display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-size:16px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.status{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;text-align:center;margin:0 0 18px;min-height:48px}
+.status p{margin:0}
+.src{font-size:14px;color:var(--mute)}
+.btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);border-radius:6px;padding:8px 18px;min-height:44px;cursor:pointer;font-size:16px}
+.btn.solid{background:var(--red);color:#f6ead0;border-color:var(--red)}
+.btn:hover{background:rgba(58,40,23,.08)}.btn.solid:hover{background:#74200f}
+.deck{display:flex;flex-wrap:wrap;justify-content:center;padding:6px 0 18px 26px;max-width:980px;margin:0 auto 22px}
+.deck button{width:46px;aspect-ratio:7/12;margin:0 0 8px -26px;border-radius:4px;border:1px solid var(--ink);cursor:pointer;padding:0;
+ background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(58,40,23,.22) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(58,40,23,.22) 6px 7px),#ead9b0;
+ box-shadow:-2px 2px 4px rgba(60,40,15,.35);transition:transform .18s}
+.deck button:hover,.deck button:focus-visible{transform:translateY(-10px)}
+.deck button.gone{visibility:hidden}
+.deck.mix button{animation:mix .55s ease-in-out}
+@keyframes mix{30%{transform:translate(calc(var(--dx)*1px),-14px) rotate(calc(var(--dx)*.4deg))}70%{transform:translate(calc(var(--dx)*-.5px),4px)}}
+.board{display:flex;flex-wrap:wrap;justify-content:center;gap:22px clamp(12px,2.5vw,30px);padding-bottom:8px}
+.slot{width:var(--cw);text-align:center;position:relative}
+.lab{font-size:15px;color:var(--mute);margin-top:8px;line-height:1.35}
+.lab b{display:block;color:var(--ink)}
+.ph{aspect-ratio:7/12;border:1.5px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--line);font-family:"IM Fell English",serif;font-size:24px}
+.card{aspect-ratio:7/12;perspective:900px;cursor:pointer;background:none;border:0;padding:0;width:100%;display:block}
+.in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.card.open .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;overflow:hidden;box-shadow:0 6px 14px rgba(60,38,12,.35),0 0 0 1px rgba(58,40,23,.25)}
+.front{transform:rotateY(180deg)}
+.face svg{width:100%;height:100%;display:block}
+.art{width:100%;height:100%}.art.rev{transform:rotate(180deg)}
+.deal{animation:deal .45s ease-out}
+@keyframes deal{from{transform:translateY(-40px) scale(.85);opacity:0}}
+.board.celtic{--cw:clamp(52px,min(13vw,10.5vh),100px);display:grid;justify-content:center;gap:14px calc(var(--cw)*.42);grid-template-columns:repeat(4,var(--cw));grid-template-areas:". p5 . p10" "p4 x p6 p9" ". p3 . p8" ". . . p7"}
+.board.celtic .lab{display:none}
+.board.celtic .slot.r2{transform:rotate(90deg);z-index:2}
+.num{position:absolute;top:-9px;left:-9px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#f6ead0;font:15px/24px "IM Fell English",serif;text-align:center;z-index:3}
+.board:not(.celtic) .num{display:none}
+.read{max-width:860px;margin:0 auto}
+.read h2,.lib h2,.about h2{font-size:clamp(28px,3.6vw,36px);line-height:1.15;margin:0 0 6px;color:var(--ink);font-weight:700}
+.qline{color:var(--mute);margin:0 0 26px}
+.empty{color:var(--mute);border:1.5px dashed var(--line);border-radius:8px;padding:22px;text-align:center}
+.rd{display:grid;grid-template-columns:100px minmax(0,1fr);gap:22px;padding:26px 0;border-top:1px solid var(--line);animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.rd .th{width:100px}
+.rd h3{margin:0;font-size:24px;line-height:1.3}
+.pos{font-size:15px;color:var(--red);margin:0 0 2px}
+.tag{display:inline-block;font-size:14px;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-left:8px;vertical-align:3px;color:var(--gold)}
+.tag.r{color:var(--red)}
+.pm{font-size:15px;color:var(--mute);margin:4px 0 10px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.kw li{font-size:15px;background:rgba(138,106,44,.16);border:1px solid rgba(138,106,44,.3);border-radius:4px;padding:0 9px}
+.rd p{margin:0 0 10px}
+.sec b{color:var(--red);margin-right:6px}
+.adv{border-left:2px solid var(--red);padding-left:12px}
+details.wt{margin-top:12px;border:1px solid var(--line);border-radius:6px;padding:4px 14px;font-size:15px;background:rgba(245,234,208,.5)}
+details.wt summary{cursor:pointer;color:var(--gold);min-height:40px;display:flex;align-items:center}
+details.wt p{font-family:"IM Fell English",Georgia,serif;line-height:1.6;font-size:16px}
+details.wt b{font-family:"LXGW WenKai TC",serif;color:var(--mute);margin-right:6px}
+.sum{background:rgba(245,234,208,.7);border:1.5px solid var(--ink);border-radius:6px;padding:clamp(18px,3vw,30px);margin-top:12px;box-shadow:4px 4px 0 rgba(58,40,23,.15)}
+.sum h3{margin:0 0 12px;font-size:24px}
+.bars{display:grid;gap:8px;margin:0 0 18px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:8px;border-radius:4px;background:rgba(58,40,23,.12)}
+.bar i span{display:block;height:100%;border-radius:4px}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+.sum ul{margin:0;padding-left:1.2em}.sum li{margin-bottom:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+.note a,.about a{color:var(--red)}
+.lib .bar2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 22px}
+.lib input{background:#f5ead0;border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:16px;min-height:44px;width:min(100%,280px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:20px 16px}
+.grid button{background:none;border:0;padding:0;cursor:pointer;text-align:center;color:var(--ink)}
+.grid .face{position:relative;aspect-ratio:7/12;display:block;transition:transform .2s}
+.grid button:hover .face{transform:translateY(-4px) rotate(-1deg)}
+.grid small{display:block;font-size:15px;margin-top:8px}
+dialog{background:var(--grain),#efe1bc;color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;padding:0;width:min(780px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(40,26,10,.6)}
+.dlg{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding:26px}
+.dlg h3{margin:0 0 2px;font-size:28px}
+.dlg .en{font-family:"IM Fell English",serif;color:var(--mute);font-size:16px;margin:0 0 14px}
+.dlg h4{margin:16px 0 6px;font-size:17px;color:var(--gold)}
+.dlg h4.r{color:var(--red)}
+.dlg p{margin:0 0 8px;font-size:16px}
+.x{position:sticky;top:0;float:right;margin:10px 10px 0 0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#efe1bc;cursor:pointer;font-size:20px;line-height:1}
+.about{border-top:1.5px solid var(--ink);background:var(--grain),#e2cfa4}
+.about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px;margin-top:20px}
+.about h3{font-size:22px;margin:0 0 10px;color:var(--red)}
+.about ul{margin:0;padding-left:1.2em}.about li{margin-bottom:8px}
+.about code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:rgba(58,40,23,.08);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:760px){.ctl,.about .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.rd{grid-template-columns:66px minmax(0,1fr);gap:14px}.rd .th{width:66px}.dlg{grid-template-columns:minmax(0,1fr)}.dlg .th{width:120px}.deck button{width:40px;margin-left:-24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="9" result="b"/><feColorMatrix in="b" values="0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .55 -.18" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="2" result="g"/><feColorMatrix in="g" values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .25 0" result="gg"/><feMerge><feMergeNode in="s"/><feMergeNode in="gg"/></feMerge></filter>
+<radialGradient id="paperG" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#f5e9c9"/><stop offset=".65" stop-color="#e8d5a6"/><stop offset="1" stop-color="#c6a468"/></radialGradient>
+<pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3.2" stroke="#3a2817" stroke-width=".7"/></pattern>
+</defs></svg>
+<header class="band"><div class="wrap top">
+ <div><h1>塔羅占卜</h1><p class="sub">七十八張牌，正位與逆位的完整解讀　<span class="api" id="api" data-s="wait">連線 Tarot API 中…</span></p></div>
+ <nav><a href="#reading" id="nR">占卜</a><a href="#library" id="nL">牌義圖鑑</a></nav>
+</div></header>
+
+<main id="vR">
+<section class="band table"><div class="wrap">
+ <div class="ctl">
+  <div><label class="q" for="q">你想問什麼？（寫下來能幫助專注，可留空）</label>
+   <textarea id="q" maxlength="200" placeholder="例如：接下來三個月，我的工作會往哪個方向發展？"></textarea></div>
+  <div>
+   <div class="grp"><span>牌陣</span><div class="chips" id="spreads"></div></div>
+   <div class="grp"><span>解讀面向</span><div class="chips" id="topics"></div></div>
+   <label class="tog"><input type="checkbox" id="rev"> 包含逆位牌</label>
+  </div>
+ </div>
+ <div class="status" id="status"></div>
+ <div class="deck" id="deck" aria-label="牌堆"></div>
+ <div class="board" id="board"></div>
+</div></section>
+
+<section class="band"><div class="read" id="read"></div></section>
+</main>
+
+<main id="vL" hidden>
+<section class="band lib"><div class="wrap">
+ <h2>牌義圖鑑</h2>
+ <div class="bar2"><input id="search" type="search" placeholder="搜尋牌名或關鍵字" aria-label="搜尋牌名或關鍵字"><div class="chips" id="filters"></div></div>
+ <div class="grid" id="grid"></div>
+</div></section>
+</main>
+
+<section class="band about" id="about"><div class="wrap">
+ <h2>關於這個 App</h2>
+ <div class="cols">
+  <div><h3>此 App 特色</h3><ul>
+   <li>78 張完整牌組，每張都有正位、逆位、感情、事業與建議的中文解讀</li>
+   <li>五種牌陣：單張指引、過去・現在・未來、現況・阻礙・建議、關係五張、凱爾特十字</li>
+   <li>由 Tarot API 洗牌，從扇形牌堆親手點選抽牌，再逐張翻開</li>
+   <li>可切換綜合、感情、事業三種解讀面向，可選擇是否包含逆位</li>
+   <li>整體解析：統計大阿爾克那比例、四元素分布、逆位比例、重複數字、宮廷牌與王牌</li>
+   <li>每張牌附 Waite《The Pictorial Key to the Tarot》英文原典牌義與牌面描述</li>
+   <li>牌義圖鑑可依花色篩選，用中文或英文搜尋</li>
+   <li>78 張手繪風羊皮紙牌面全部內嵌於頁面，不需要外部圖檔</li>
+   <li>API 無法連線時自動改用內建牌庫，照樣可以占卜</li>
+   <li>一鍵複製解讀文字，並記住上次的牌陣、面向與問題</li>
+  </ul></div>
+  <div><h3>使用技術</h3><ul>
+   <li>單一 HTML 檔，原生 HTML、CSS、JavaScript，沒有框架與 build 流程</li>
+   <li>Tarot API：<a href="https://tarotapi.dev">tarotapi.dev</a>（開源專案 ekelen/tarot-api），使用 <code>GET /api/v1/cards</code> 取得原典資料、<code>GET /api/v1/cards/random?n=78</code> 洗牌，以 <code>name_short</code> 對應中文牌義</li>
+   <li><code>fetch</code> 搭配 <code>AbortController</code> 設定 12 秒 timeout；失敗時以 <code>crypto.getRandomValues</code> 加 Fisher–Yates 在本機洗牌</li>
+   <li>牌面以 JavaScript 產生 inline SVG；手繪抖動用 <code>feTurbulence</code> + <code>feDisplacementMap</code>，紙張斑駁用多層 noise filter，陰影用 hatch pattern</li>
+   <li>翻牌動畫使用 CSS 3D transform（<code>preserve-3d</code>、<code>backface-visibility</code>）</li>
+   <li>牌義視窗使用原生 <code>&lt;dialog&gt;</code>；頁面切換使用 hash routing（<code>#reading</code>、<code>#library</code>）</li>
+   <li><code>localStorage</code> 儲存偏好設定，Clipboard API 複製解讀</li>
+   <li>字型：Google Fonts 的霞鶩文楷 TC（LXGW WenKai TC）與 IM Fell English</li>
+   <li>支援 <code>prefers-reduced-motion</code>，手機寬度自動改為單欄版面</li>
+  </ul></div>
+ </div>
+</div></section>
+
+<dialog id="dlg" aria-label="牌義"><button class="x" id="dx" aria-label="關閉">×</button><div id="dbody"></div></dialog>
+
+<script>
+const MAJ=[
+['愚者','The Fool','新的開始、冒險、純真、自由、信任直覺','魯莽、逃避責任、缺乏計畫、天真受騙、躊躇不前',
+'愚者站在懸崖邊，卻仰望著天空。這張牌代表一段旅程的起點：你正準備踏入未知，帶著開放與好奇，不被過去的經驗綁住。此刻重要的不是計畫有多周全，而是願不願意出發。新手的身分本身就是一種優勢——沒有包袱，才看得見別人看不見的可能。',
+'逆位的愚者表示衝動壓過了判斷：可能是在還沒弄清楚風險前就躁進，也可能反過來，因為害怕犯錯而遲遲不敢踏出第一步。分辨自己是在勇敢還是在逃避現實，出發前至少把最基本的安全網準備好。',
+'感情上代表輕鬆、新鮮、不設限的關係，或一段剛萌芽的緣分；單身者可能遇到出乎意料的對象。逆位時留意自己或對方不願承諾、只想玩玩。',
+'適合轉換跑道、創業、嘗試新領域，以新人的心態學習。逆位時代表計畫不足、做事欠缺考慮，或因害怕而錯過機會。',
+'先邁出一小步，邊走邊修正，但別忘了看路。'],
+['魔術師','The Magician','創造力、行動、資源整合、意志、溝通','操弄、空有想法、能力未發揮、欺瞞、分心',
+'魔術師面前的桌上擺著權杖、聖杯、寶劍與錢幣四種工具，一手指天一手指地，象徵把想法落實為現實的能力。完成這件事所需的資源與技能，你手上其實都有了，缺的只是專注與執行。這是一張主動的牌：機會不會自己發生，需要你出手。',
+'逆位時能力被浪費或用錯了地方：可能是計畫太多卻沒有一個落地，也可能有人用話術包裝真相。留意過度包裝的承諾，也誠實檢查自己是否在拖延或分心。',
+'主動追求會有好結果，善於表達能打動對方。逆位要小心甜言蜜語、表裡不一的人，或只靠技巧經營關係。',
+'適合提案、談判、啟動新專案，是展現專業的時機。逆位代表執行力不足、技能沒被善用，或被人操弄。',
+'盤點手上的資源，選定一件事，現在就開始做。'],
+['女祭司','The High Priestess','直覺、潛意識、靜觀、祕密、內在智慧','忽略直覺、隱瞞、流於表面、情緒壓抑、資訊不明',
+'女祭司坐在黑白兩根柱子之間，守護著帷幕後的知識。這張牌要你放慢腳步、向內傾聽。答案可能不在外在的資訊裡，而在你已經感覺到、卻還沒說出口的直覺中。現在不是急著行動的時候，而是觀察、等待、蒐集訊息。',
+'逆位時，你可能忽略了內心的聲音，或過度依賴別人的意見；也可能有事情被刻意隱瞞，關鍵資訊尚未浮上檯面。避免在情況不明時做重大決定。',
+'關係中有未說出口的感受，可能是暗戀，或一段重心靈交流的情感。逆位代表隱瞞、冷淡，或彼此不坦白。',
+'適合研究、分析、幕後規劃，不宜急著公開表態。逆位時留意辦公室裡未公開的訊息與暗流。',
+'先靜下來，相信你最初的感覺。'],
+['皇后','The Empress','豐盛、滋養、創造、美感、孕育','過度依賴、停滯、溺愛、創造力阻塞、忽略自我照顧',
+'皇后坐在豐收的麥田中，象徵生命力、豐饒與孕育。這張牌代表事情正在成長、開花結果，也提醒你用溫柔與耐心對待自己和他人。它與感官享受、藝術、自然、家庭密切相關，也可能代表懷孕或新事物的誕生。',
+'逆位顯示能量失衡：可能是照顧別人過度而忽略自己，也可能是在舒適圈裡停滯不前，創作或計畫遲遲沒有產出。也要留意物質上的過度消費與放縱。',
+'感情穩定甜蜜、充滿關懷，有進一步發展（同居、結婚、生子）的可能。逆位代表控制欲、溺愛或付出失衡。',
+'創意、設計、照護相關領域運勢佳，過去的努力開始收成。逆位代表產能停滯、缺乏靈感。',
+'給事情時間成長，同時好好照顧自己的身體與感受。'],
+['皇帝','The Emperor','權威、秩序、結構、責任、穩定','專制、僵化、失控、缺乏紀律、濫用權力',
+'皇帝坐在石造王座上，代表秩序、規則與掌控力。這張牌要你建立結構：訂定計畫、設下界線、為結果負責。它也可能指生命中的父親形象、上司，或握有決策權的人。此刻成功的關鍵是理性與紀律。',
+'逆位時權力出了問題：可能是過度控制、固執不聽意見，也可能反過來缺乏紀律、讓事情失去秩序。也可能代表你正面對一位強勢、不講理的權威人物。',
+'關係穩定、有承諾，但偏理性、少浪漫。逆位要留意控制、大男人或大女人心態。',
+'有升遷、掌權、主導專案的機會，適合制度化與管理工作。逆位代表上司施壓或管理失當。',
+'定下規則與界線，並且自己先遵守。'],
+['教皇','The Hierophant','傳統、信仰、教導、體制、遵循規範','打破常規、質疑權威、教條束縛、自由思考、離經叛道',
+'教皇代表傳統、制度與代代傳承的智慧。這張牌建議你遵循既有的方法，向有經驗的人學習，或在組織、團體中找到歸屬。它也可能代表老師、導師、宗教，或正式的儀式（例如婚禮）。',
+'逆位表示你對既有規則感到不滿，想走自己的路；也可能是被教條或他人的期待束縛。打破常規不一定是壞事，但要清楚自己反對的是什麼、想要的是什麼。',
+'傳統而穩定的關係，可能走向婚姻或得到家人認可。逆位代表非傳統的關係型態，或彼此價值觀不合。',
+'適合在大型組織、體制內發展，進修、考證照有利。逆位代表想跳脫框架，或與組織文化格格不入。',
+'找一位值得信任的前輩請教。'],
+['戀人','The Lovers','愛情、結合、價值觀一致、選擇、和諧','失和、價值衝突、錯誤選擇、誘惑、關係失衡',
+'戀人牌不只關於愛情，更核心的意義是選擇——依照你真正的價值觀做出決定。它代表深刻的連結、相互吸引，以及兩者合而為一的和諧。若你正面臨抉擇，這張牌提醒你選擇與內心一致的那條路。',
+'逆位顯示關係失衡或價值觀衝突，也可能是在誘惑面前動搖、做出違背自己原則的選擇。檢查你的決定是出於真心，還是出於逃避或一時衝動。',
+'強烈的吸引、心靈契合、關係升溫。逆位代表爭執、第三者，或彼此想走的方向不同。',
+'合作夥伴關係良好，或正面臨重要的職涯選擇。逆位代表合作破裂、選擇錯誤。',
+'選擇與你價值觀一致的那個選項。'],
+['戰車','The Chariot','意志、勝利、前進、自律、掌控方向','失控、方向不明、挫敗、衝動、內在矛盾',
+'戰車由一黑一白兩頭獅身獸拉動，駕駛者靠意志力讓牠們朝同一個方向前進。這張牌代表透過決心與自律克服障礙、取得勝利。它也可能與移動、旅行、交通工具有關。',
+'逆位時拉車的力量互相牽制：你可能目標不清、內心矛盾，或因衝動而失控。先停下來確認方向，再繼續往前衝。',
+'主動爭取能贏得對方，關係向前推進。逆位代表爭吵、權力拉扯，或一方強行主導。',
+'在競爭中勝出、專案順利推進、升職。逆位代表進度失控、方向不明。',
+'確定目標，然後全力前進。'],
+['力量','Strength','勇氣、內在力量、耐心、溫柔的堅定、自我掌控','自我懷疑、軟弱、情緒失控、缺乏信心、過度壓抑',
+'女子溫柔地撫著獅子的嘴，代表用柔軟而非蠻力馴服本能。這張牌講的是內在力量：耐心、慈悲，以及對自己情緒的掌控。你比自己以為的更強，能以平靜面對眼前的困難。',
+'逆位表示自我懷疑或情緒失控，被恐懼、憤怒或慾望牽著走；也可能是長期壓抑導致疲憊。先接納自己的軟弱，力量才會回來。',
+'以包容與耐心經營關係，能化解衝突。逆位代表不安全感、情緒勒索。',
+'能以穩定的態度處理棘手狀況，贏得信任。逆位代表信心不足、壓力過大。',
+'溫柔地堅持，不必硬碰硬。'],
+['隱者','The Hermit','內省、獨處、尋求真理、指引、沉澱','孤立、逃避、過度封閉、迷失、拒絕建議',
+'隱者提著燈獨自站在山頂，代表從喧囂中抽離，向內尋找答案。這是一段需要獨處與反思的時期，你可能正在重新思考人生方向。隱者也可能代表一位給你指引的智者。',
+'逆位時獨處變成了孤立：你可能把自己封閉起來、拒絕他人的幫助；也可能反過來，害怕安靜，不敢面對內心。',
+'需要個人空間，或暫時單身沉澱。逆位代表孤單、疏離、溝通斷線。',
+'適合專研、獨立作業、深度思考。逆位代表與團隊脫節。',
+'給自己一段安靜的時間。'],
+['命運之輪','Wheel of Fortune','轉機、循環、命運、機運、變化','厄運、抗拒變化、停滯、失控、重複舊模式',
+'輪子不停轉動，代表生命的週期，以及無法完全掌控的變化。這張牌通常預示轉機或好運到來，局勢正在改變。重點是順勢而為，抓住出現的機會。',
+'逆位表示運勢低迷、事情不如預期，也可能是你在抗拒必要的改變，或一再陷入同樣的模式。記得輪子還會再轉，低潮也會過去。',
+'命中注定般的相遇，或關係出現轉折。逆位代表時機不對、反覆分合。',
+'意外的機會、局勢翻轉。逆位代表延誤，或外在因素造成阻礙。',
+'接受變化，準備好抓住機會。'],
+['正義','Justice','公正、因果、真相、平衡、法律','不公、逃避責任、偏頗、不誠實、法律糾紛',
+'正義手持天秤與劍，代表公平、理性判斷與因果。你過去的選擇正在帶來相應的結果。這張牌也與法律、契約、正式決定有關，結果通常是公平的。',
+'逆位代表不公平的對待、偏見或不誠實，也可能是你在逃避自己該負的責任。法律或契約事務可能不順。',
+'關係中講求平等與誠實，需要清楚的共識。逆位代表付出不對等、不忠。',
+'合約、審核、判決對你有利，做事講求公正。逆位代表糾紛或不公平的待遇。',
+'誠實面對事實，為自己的選擇負責。'],
+['吊人','The Hanged Man','暫停、換個角度、犧牲、等待、放下','拖延、無謂的犧牲、停滯、抗拒、執迷',
+'吊人倒掛在樹上，神情卻很平靜。這張牌代表暫停與換位思考：事情暫時無法推進，正好讓你用不同角度看待問題。有時候，放下掌控、主動退一步才是突破。',
+'逆位時等待變成了拖延，或你在做沒有意義的犧牲；也可能是太執著於某個觀點，不肯改變。',
+'關係停滯、需要等待，或一方為另一方犧牲。逆位代表單方面付出、看不到未來。',
+'專案暫停、需要重新評估。逆位代表原地空轉。',
+'停一下，從相反的角度想想。'],
+['死神','Death','結束、轉化、新生、放下、蛻變','抗拒改變、停滯、恐懼結束、拖延、無法放手',
+'死神很少代表真正的死亡，而是象徵一個階段的結束。舊的必須落幕，新的才能開始。這張牌帶來的是深刻的轉化——可能是關係、工作或某種身分的結束，雖然不捨，卻是必要的。',
+'逆位顯示你在抗拒已經發生的結束，緊抓不放，讓自己卡在原地。改變遲早會來，越抗拒越痛苦。',
+'關係進入轉變期，舊模式結束，或一段感情畫下句點。逆位代表無法放下前任或舊關係。',
+'轉職、組織重整、結束舊專案。逆位代表在不適合的位置苦撐。',
+'讓該結束的結束。'],
+['節制','Temperance','平衡、調和、耐心、中庸、療癒','失衡、過度、急躁、衝突、缺乏長遠眼光',
+'天使在兩個杯子之間傾倒水流，代表調和、適度與耐心。這張牌提醒你找出中庸之道，融合不同的力量，讓事情慢慢成形。它也是療癒的牌，代表身心逐漸恢復平衡。',
+'逆位表示失衡或過度：工作過勞、作息失調、情緒起伏大，或想一步登天。放慢速度，重新校準。',
+'關係和諧，彼此磨合良好。逆位代表步調不一、反覆衝突。',
+'團隊合作順利，穩定進展。逆位代表資源分配不均、急於求成。',
+'一點一點來，找到平衡點。'],
+['惡魔','The Devil','束縛、慾望、成癮、物質主義、執著','解脫、覺醒、擺脫束縛、面對陰影、重拾自主',
+'惡魔腳下的兩人戴著鬆垮的鎖鏈——其實隨時可以取下。這張牌代表被慾望、恐懼、不健康的習慣或關係所束縛。它要你誠實看見讓你上癮、無法自拔的東西。',
+'逆位通常是好消息：你開始意識到束縛，準備掙脫；也可能代表正在面對內心的陰影。',
+'強烈的肉體吸引、占有欲，或不健康的依附。逆位代表擺脫有毒的關係。',
+'被薪水或環境綁住、過度追求物質。逆位代表重新找回自主。',
+'看清是什麼綁住了你，鎖鏈其實是鬆的。'],
+['高塔','The Tower','劇變、崩解、突發事件、真相揭露、覺醒','僥倖避過、恐懼改變、延遲的崩潰、內在動盪、勉強維持',
+'閃電擊中高塔，人們從塔上墜落。這張牌代表突如其來的變故，打破建立在錯誤基礎上的事物。雖然震撼，卻是清除虛假結構、讓真相顯現的必要過程。',
+'逆位時，崩解可能延後發生，或在內心進行；你可能在勉強維持一個搖搖欲墜的局面，或僥倖躲過一劫。與其等它倒，不如主動修正。',
+'突然的衝突、分手或真相揭露。逆位代表問題被掩蓋，遲早會爆發。',
+'裁員、計畫生變、組織動盪。逆位代表危機潛伏。',
+'接受打擊，在廢墟上重建更穩的基礎。'],
+['星星','The Star','希望、療癒、靈感、平靜、信心','失望、缺乏信心、悲觀、失去方向、與自己脫節',
+'高塔之後是星星：夜空中閃爍著希望。這張牌代表療癒、重拾信心與對未來的樂觀。你正走出困境，靈感與平靜回到身上。保持信念，願望有機會實現。',
+'逆位表示失去希望或信心，覺得努力沒有意義；也可能是期待太高而失望。重新連結那些讓你覺得有意義的事。',
+'關係療癒、真誠的愛、充滿希望的新戀情。逆位代表失望、不切實際的期待。',
+'創意與理想受到肯定，前景看好。逆位代表倦怠、缺乏動力。',
+'保持希望，把目光放在長遠的方向。'],
+['月亮','The Moon','不安、幻象、潛意識、迷惑、直覺','釋放恐懼、真相浮現、混亂減輕、走出迷霧、壓抑的情緒',
+'月光下的小路通往遠方，狼與狗在兩旁吠叫。這張牌代表不確定、恐懼與幻覺：事情不如表面看起來那樣，你的焦慮可能放大了危險。依靠直覺前進，但別把想像當成事實。',
+'逆位時迷霧逐漸散去，真相浮現，恐懼減輕；也可能是長期壓抑的情緒開始翻湧。',
+'曖昧不明、猜疑、對方心意難測。逆位代表誤會解開。',
+'資訊不明、有人隱瞞、計畫不穩定。逆位代表情況逐漸明朗。',
+'別急著下結論，等看清楚再說。'],
+['太陽','The Sun','成功、喜悅、活力、光明、自信','暫時受挫、過度樂觀、延遲的成功、自負、熱情減退',
+'太陽是塔羅中最正面的牌之一，代表成功、快樂與充沛的生命力。事情進展順利，你的努力被看見。這是展現自己、享受成果的時候。',
+'逆位的太陽仍是好牌，只是光芒被雲遮住：成功可能延遲，或你的樂觀需要配合務實；也提醒別太自負。',
+'幸福快樂、關係光明正大，可能結婚或迎接孩子。逆位代表小摩擦。',
+'成功、受到表揚、事業高峰。逆位代表進度延遲。',
+'大方展現自己，享受當下的好事。'],
+['審判','Judgement','覺醒、重生、召喚、反省、寬恕','自我懷疑、拒絕反省、錯過召喚、自責、無法釋懷',
+'號角響起，人們從墓中起身。這張牌代表覺醒與重生：回顧過去、做出總結，聽見內心的召喚，準備迎接新階段。也可能代表一個重要的決定或評價。',
+'逆位表示你忽略了內心的呼喚，或因過度自責而無法前進；也可能害怕被評價。原諒過去，才能重新開始。',
+'舊情復燃，或關係進入新階段。逆位代表無法放下過去的傷害。',
+'重要的評估、天職的召喚、轉型。逆位代表錯失機會、自我懷疑。',
+'回顧、原諒，然後回應你真正的召喚。'],
+['世界','The World','完成、圓滿、整合、成就、旅行','未完成、缺乏收尾、停滯、差一步、拖延',
+'世界是大阿爾克那的最後一張，代表一個循環的圓滿完成。你達成了目標，各方面整合得很好，可以享受成就感。它也可能與海外、旅行、更廣大的舞台有關。',
+'逆位表示事情只差最後一步，或你遲遲無法收尾；也可能是追求完美而無法結束。把最後一哩路走完。',
+'關係圓滿、穩定成熟。逆位代表缺少最後的承諾。',
+'專案完成、目標達成、拓展國際市場。逆位代表收尾不力。',
+'完成它，然後慶祝。']
+];
+
+const MIN={
+w:[
+['靈感、新的開始、熱情、潛力、行動力','延遲、缺乏動力、錯失機會、熱情消退、方向不明',
+'一隻手從雲中伸出，握著發芽的權杖，代表新的熱情與創造力爆發。一個新計畫、新點子或新機會出現，充滿潛力。這是行動的信號，趁熱度還在時出手。',
+'逆位表示點子有了卻提不起勁，或計畫遇到延誤；也可能是能量分散，不知道該往哪裡使力。',
+'強烈的吸引與熱情，新戀情開始。逆位代表熱度消退。','新專案、創業點子、職涯新方向。逆位代表計畫延宕。','有想法就快點動起來。'],
+['規劃、決定、展望未來、選擇、拓展','猶豫不決、害怕未知、計畫不周、自我設限、缺乏遠見',
+'人物手持地球儀眺望遠方，代表在已有的基礎上規劃下一步。你站在決策點上，考慮要留在熟悉的領域，還是向外拓展。這是擬定長遠計畫的時刻。',
+'逆位時你可能因為害怕而不敢跨出去，或計畫太過模糊；也可能是在舒適圈待太久了。',
+'考慮關係的未來，或在兩個選擇間權衡。逆位代表猶豫、不敢承諾。','規劃擴展、考慮外派或轉換市場。逆位代表裹足不前。','把長期目標寫下來，然後做決定。'],
+['擴展、遠見、等待成果、海外機會、領導','延誤、受阻、目光短淺、期望落空、計畫受限',
+'人物站在高處看著船隻出航，代表努力已經播種，現在等待成果回航。視野開闊，有向外發展、跨區域合作的機會。',
+'逆位表示進度延誤，或期待與現實有落差，可能需要重新評估計畫。',
+'遠距離關係，或關係朝未來穩定發展。逆位代表期待落空。','業務拓展、海外機會、貿易往來。逆位代表進度卡關。','放寬視野，耐心等待成果。'],
+['慶祝、穩定、歸屬、和諧、里程碑','不穩定、缺乏支持、過渡期、家庭不和、慶祝延後',
+'花環拱門下人們歡慶，代表里程碑、團聚與穩定的基礎。可能是婚禮、喬遷、專案上線等值得慶祝的事。',
+'逆位時慶祝延後，或家庭、團隊中有些不和。好事仍然會發生，只是過程不那麼順。',
+'訂婚、結婚、同居，關係穩定。逆位代表家庭壓力。','階段性成功、團隊和諧。逆位代表合作氣氛不佳。','停下來，慶祝你已經完成的事。'],
+['競爭、衝突、意見分歧、混亂、挑戰','避免衝突、和解、內在拉扯、壓抑分歧、競爭結束',
+'五個人揮舞權杖彼此較勁，代表競爭、爭論與摩擦。這不一定是惡意，更像是各執己見的混戰。它是磨練能力的機會，但要避免無意義的爭吵。',
+'逆位表示衝突趨於平息，或大家刻意迴避問題；也可能是內心的拉扯。',
+'小爭吵、意見不合，或出現競爭者。逆位代表和解。','職場競爭激烈、會議爭執。逆位代表協調成功，或檯面下的角力。','把爭論導向解決問題，而不是贏過對方。'],
+['勝利、成功、公開認可、自信、進展','失敗、自負、缺乏認可、名聲受損、自我懷疑',
+'騎士頭戴桂冠凱旋而歸，代表成功與公開的肯定。你的努力被看見，得到讚賞或獎勵。自信提升，適合站上舞台。',
+'逆位表示期待的認可沒有到來，或功勞被搶走；也要小心驕傲自滿。',
+'關係受到眾人祝福，或追求成功。逆位代表自尊受傷。','升遷、獲獎、提案通過。逆位代表努力未被看見。','接受讚美，也記得感謝幫助你的人。'],
+['堅守立場、防衛、挑戰、毅力、捍衛信念','放棄、被壓垮、退縮、過度防衛、疲憊',
+'人物站在高處抵擋下方六根權杖，代表捍衛自己的立場。你處在優勢位置，但需要持續努力才能守住。堅持你相信的事。',
+'逆位時你可能感到被壓垮、想放棄，或過度防衛，把所有人都當成敵人。',
+'需要捍衛關係或自己的界線。逆位代表疲於應付。','面對競爭者的挑戰，要守住成果。逆位代表壓力過大、想退出。','守住重要的，放掉不值得爭的。'],
+['快速進展、行動、消息、移動、加速','延遲、受阻、混亂、倉促、等待',
+'八根權杖飛越天空，代表事情快速推進。消息傳來、計畫加速，也可能有旅行或移動。現在適合趁勢而為。',
+'逆位表示延誤、溝通不順，或因為太急而出錯。',
+'關係進展迅速、密集聯絡。逆位代表訊息不回、步調不一。','專案加速、好消息、出差。逆位代表延宕。','抓住節奏，快速行動。'],
+['韌性、堅持、防備、最後關頭、經驗','精疲力竭、多疑、放棄、過度防備、無法再撐',
+'受傷的人倚著權杖警戒著，代表經歷許多挑戰後仍在堅持。你已接近終點，再撐一下就能突破，過去的經驗讓你更強韌。',
+'逆位顯示疲憊到了極限，或因過去的傷而過度防備、不信任他人。',
+'因為過去受過傷而心有防備。逆位代表疲於經營。','長期苦戰接近尾聲。逆位代表倦怠。','再撐一下，但記得讓別人幫你。'],
+['負擔、責任過重、壓力、辛勞、承擔','卸下重擔、委派、崩潰、無法負荷、放手',
+'人物吃力地扛著十根權杖前進，代表承擔了太多責任。成功帶來了更多工作，你感到壓力沉重，看不見前方的路。',
+'逆位可能是終於學會放下、委派，也可能是撐到崩潰邊緣。',
+'關係中一方承擔過多。逆位代表需要分擔。','工作量爆表、什麼都自己來。逆位代表學會授權，或已經過勞。','列出哪些事可以交給別人。'],
+['熱情、探索、好消息、好奇、新點子','三分鐘熱度、壞消息、缺乏方向、幼稚、拖延',
+'年輕的侍者好奇地看著手中的權杖，代表探索與學習的熱情。可能有好消息或新機會到來，也可能是一位充滿活力的年輕人出現。',
+'逆位表示熱情來得快去得也快，或計畫缺乏方向。',
+'充滿熱情的追求，或有趣的新對象。逆位代表不成熟。','學習新技能、實習、新點子。逆位代表半途而廢。','保持好奇，但選一件事做到底。'],
+['行動、冒險、熱情、衝勁、改變','魯莽、急躁、衝動、半途而廢、脾氣暴躁',
+'騎士策馬疾馳，代表衝勁與冒險精神。可能是搬家、旅行，或一次大膽的行動。',
+'逆位時衝勁變成魯莽，做事急躁、不考慮後果。',
+'熱烈的追求、激情。逆位代表善變、不負責任。','大膽開拓、衝刺業績。逆位代表躁進出錯。','保持衝勁，但出發前看一眼地圖。'],
+['自信、魅力、獨立、熱情、決斷','嫉妒、自我中心、不安全感、脾氣、強勢',
+'王后手持權杖與向日葵，腳邊坐著黑貓，代表自信、溫暖與魅力。她獨立而有影響力，能鼓舞身邊的人。',
+'逆位表示自信動搖，或變得強勢、善妒、需要被關注。',
+'有魅力、主動、熱情的戀人。逆位代表占有欲。','有領導魅力、受人歡迎。逆位代表過於強勢。','相信自己，展現你的光芒。'],
+['遠見、領導、開創、魄力、榮譽','專橫、衝動、期望過高、獨斷、缺乏耐性',
+'國王代表有遠見的領導者，能把願景化為行動，並帶領他人一起實現。他敢於冒險，也勇於承擔。',
+'逆位顯示領導變成專斷，或期望過高、缺乏耐心。',
+'熱情而有擔當的伴侶。逆位代表控制欲、脾氣暴躁。','創業、領導、做重大決策。逆位代表獨斷專行。','用願景帶人，而不是用命令。']
+],
+c:[
+['新的感情、愛、直覺、情感豐沛、靈性','情感封閉、空虛、壓抑、失戀、愛無法流動',
+'從雲中伸出的手托著滿溢的聖杯，代表情感的新開始：新戀情、新友誼，或內心重新被愛與感動填滿。',
+'逆位表示情感被壓抑，或感到空虛、不被愛；也可能是對自己不夠好。',
+'新戀情開始、告白、感情升溫。逆位代表單戀或情感受阻。','做有熱情的工作，或與人相關的職業。逆位代表倦怠。','打開心，讓情感流動。'],
+['結合、伴侶、相互吸引、和解、平等關係','分歧、失衡、分手、誤解、關係破裂',
+'兩人互相交換聖杯，代表相互吸引與平等的連結。可能是戀情、友誼或合作夥伴，彼此尊重、互相欣賞。',
+'逆位表示關係失衡、溝通不良，或出現分歧。',
+'心意相通、確認關係。逆位代表爭吵或分手。','良好的合作夥伴。逆位代表合作破局。','用真誠和對方交流。'],
+['慶祝、友誼、團聚、快樂、社交','過度放縱、八卦、孤立、三角關係、聚會取消',
+'三位女子舉杯慶祝，代表友誼、歡聚與分享喜悅。適合社交、參加聚會、與朋友一起慶祝。',
+'逆位時歡樂過度，或社交圈中有八卦、小團體排擠；也可能是第三者介入。',
+'朋友介紹、甜蜜相聚。逆位代表三角關係。','團隊合作愉快、慶功。逆位代表辦公室八卦。','和重要的人聚一聚。'],
+['冷漠、沉思、不滿足、錯過機會、內省','重新振作、接受機會、走出低潮、覺察、行動',
+'人物坐在樹下，對眼前三個杯子興趣缺缺，沒注意到雲中遞來的第四個杯子。代表倦怠、不滿，對眼前的機會視而不見。',
+'逆位表示開始走出低潮，願意接受新事物。',
+'對關係感到乏味、提不起勁。逆位代表重燃興趣。','對工作倦怠，錯過好機會。逆位代表重新投入。','抬頭看看，有你沒注意到的機會。'],
+['失落、悲傷、遺憾、失望、執著過去','接受、走出悲傷、寬恕、向前看、找回希望',
+'披著黑斗篷的人看著三個倒下的杯子，卻沒注意身後還有兩個立著。代表失落與悲傷，注意力全放在失去的東西上。',
+'逆位表示逐漸接受失去，開始走出來。',
+'分手、失望、遺憾。逆位代表療傷、原諒。','失敗或損失帶來挫折。逆位代表重新出發。','允許自己難過，然後轉身看看還剩下什麼。'],
+['懷舊、童年、純真、舊識、善意','活在過去、無法向前、美化回憶、成長、放下',
+'孩子將裝滿花的杯子遞給另一個孩子，代表懷舊、純真與溫暖的回憶。可能會遇見舊識，或回到熟悉的地方。',
+'逆位表示過度沉溺於過去，無法活在當下。',
+'舊情人重逢、青梅竹馬。逆位代表困在過去。','回到老東家，或與舊同事合作。逆位代表固守舊方法。','珍惜回憶，但活在現在。'],
+['幻想、選擇太多、白日夢、誘惑、迷惑','清醒、做出選擇、看清現實、專注、擺脫幻覺',
+'七個杯子漂浮在雲中，各裝著不同的誘惑。代表選擇太多、充滿幻想而難以決定，有些選項只是表象。',
+'逆位表示終於看清現實，能做出明確的選擇。',
+'對愛情充滿幻想，或同時有多個對象。逆位代表看清對方。','選項太多、分心。逆位代表聚焦。','分辨哪些是真的，選一個去做。'],
+['離開、放下、尋找更深的意義、轉身、失望','害怕改變、停滯、徘徊、回頭、逃避',
+'人物在月夜下背對八個杯子離去，代表放下已經無法滿足你的事物，去尋找更有意義的東西。即使表面看起來還不錯，你知道是時候走了。',
+'逆位表示想走卻不敢走，或在去留之間反覆。',
+'離開不再滿足的關係。逆位代表捨不得卻不快樂。','離職、轉換跑道。逆位代表留在原地抱怨。','如果它已經不適合你，就走吧。'],
+['願望成真、滿足、享受、幸福、自得','不滿足、物質主義、貪心、願望落空、自滿',
+'滿足的人坐在九個聖杯前，這張又被稱為「願望牌」，代表心想事成，以及物質與情感上的滿足。',
+'逆位表示願望延遲實現，或得到了仍不滿足。',
+'心滿意足的關係、願望實現。逆位代表期待落空。','達到目標、得到想要的。逆位代表自滿。','許下你的願望，並好好享受。'],
+['幸福圓滿、家庭和樂、情感滿足、和諧、長久','家庭不和、價值觀衝突、破碎、理想落空、疏離',
+'一家人在彩虹下歡欣，代表情感上的圓滿、家庭和諧與長久的幸福。',
+'逆位表示家庭或關係中出現不和，或理想與現實有落差。',
+'美滿的婚姻、成家。逆位代表家人反對或疏離。','工作與生活平衡、友善的團隊。逆位代表團隊失和。','珍惜身邊的人。'],
+['創意、直覺訊息、浪漫、敏感、好奇','情緒化、不成熟、創作阻塞、逃避現實、令人失望的消息',
+'侍者看著從杯中探出頭的魚，代表意外的情感訊息、創意靈感，以及純真的好奇心。',
+'逆位表示情緒化、不成熟，或靈感阻塞。',
+'告白、浪漫的邀約。逆位代表幼稚、情緒起伏。','創意發想、藝術工作。逆位代表不切實際。','對直覺和靈感保持開放。'],
+['浪漫、追求、邀約、理想主義、優雅','不切實際、情緒化、善變、失望、虛情假意',
+'騎士緩緩前行，手中舉著聖杯，代表浪漫的追求者、一份邀約，或依循內心的行動。',
+'逆位表示太過理想化、情緒化，或承諾不可靠。',
+'被追求、浪漫告白。逆位代表花心或空談。','有創意的提案、跟隨熱情。逆位代表不務實。','跟隨心意，但看清現實。'],
+['慈悲、同理、直覺、溫柔、情感成熟','情緒失衡、過度依賴、敏感脆弱、自我犧牲、情緒勒索',
+'王后凝視著手中華麗的聖杯，代表情感成熟、富有同理心，能照顧他人，也懂得照顧自己。',
+'逆位表示情緒失衡、太過敏感，或付出到忘了自己。',
+'溫柔體貼的伴侶。逆位代表依賴、情緒化。','諮商、醫護、照護相關工作。逆位代表情緒影響工作。','用同理心傾聽，也照顧好自己。'],
+['情緒穩定、包容、智慧、外交、成熟','情緒操控、冷漠、壓抑、情緒化、不穩定',
+'國王坐在海面的王座上卻平穩不動，代表在情緒的波濤中保持平衡。成熟、包容、能理解他人。',
+'逆位表示情緒壓抑或操控他人，表面冷靜、內心動盪。',
+'成熟穩重的伴侶。逆位代表冷漠或情緒勒索。','善於協調、有同理心的主管。逆位代表情緒管理失當。','冷靜回應，不要被情緒推著走。']
+],
+s:[
+['清晰、真相、突破、新想法、決斷','混亂、誤判、思緒不清、溝通失敗、言語傷人',
+'一隻手握著頂著王冠的劍，代表思緒清晰、看穿真相、做出決斷的力量。新的想法或突破即將出現。',
+'逆位表示判斷失誤、思路混亂，或言語傷人。',
+'坦誠溝通、釐清關係。逆位代表言語衝突。','新點子、突破、清楚的決策。逆位代表誤判。','說清楚，也想清楚。'],
+['僵局、抉擇困難、逃避、暫時平衡、拒絕面對','資訊過載、被迫決定、真相揭露、優柔寡斷、困惑',
+'蒙著眼的人雙手交叉握劍，代表僵局：你在兩個選擇之間猶豫，選擇不看、不決定，以維持表面的平衡。',
+'逆位表示資訊太多反而更混亂，或終於被迫做出決定。',
+'不知該選誰，或陷入冷戰。逆位代表必須攤牌。','決策卡關。逆位代表做出決定。','拿下眼罩，看清楚再決定。'],
+['心碎、悲傷、痛苦、背叛、失落','療傷、釋懷、原諒、走出悲傷、壓抑痛苦',
+'三把劍刺穿一顆心，背景下著雨。代表心碎、悲傷與情感上的痛。真相也許傷人，但只有面對才能療癒。',
+'逆位表示開始療傷，也可能是在壓抑痛苦。',
+'分手、背叛、心痛。逆位代表走出傷痛。','失望、被批評。逆位代表逐漸恢復。','允許自己痛，這是療傷的開始。'],
+['休息、恢復、沉思、暫停、靜養','倦怠、無法休息、焦躁、準備重新出發、被迫停下',
+'騎士的雕像靜躺在教堂中，代表休息與恢復。你需要暫停，讓身心喘口氣。',
+'逆位表示休息不足導致倦怠，或準備重新出發。',
+'關係需要冷靜期。逆位代表恢復聯繫。','休假、暫停。逆位代表過勞。','好好休息，這不是浪費時間。'],
+['衝突、贏了面子輸了裡子、敵意、自私、失敗','和解、放下、後悔、結束衝突、原諒',
+'一人拿著劍，得意地看著落敗的人離去，代表不擇手段的勝利——贏了，卻也失去人心。',
+'逆位表示想要和解，或對過去的衝突感到後悔。',
+'爭吵、冷戰。逆位代表和好。','惡性競爭、辦公室政治。逆位代表停止內耗。','想一想，這場仗值得打嗎？'],
+['過渡、離開困境、前進、療癒、旅行','無法離開、抗拒、問題未解決、困住、延遲',
+'船夫載著人們駛向平靜的對岸，代表離開困境，進入較平穩的階段。',
+'逆位表示想走卻走不了，或舊問題一路跟著你。',
+'走出低潮，關係趨於平穩。逆位代表困在過去。','轉換環境、搬遷。逆位代表遲遲無法改變。','往前走，風浪會漸漸平息。'],
+['策略、欺瞞、偷偷摸摸、逃避、單打獨鬥','坦白、被揭穿、良心不安、改過、放棄詭計',
+'人物偷偷帶走五把劍，回頭張望，代表策略、心機，或不光明的行為。可能有人不誠實，也可能是你想迴避正面衝突。',
+'逆位表示秘密被揭穿，或決定坦白。',
+'隱瞞、劈腿。逆位代表真相曝光。','有人暗中動作，需要謹慎布局。逆位代表事情曝光。','誠實是最好的策略。'],
+['受困、限制、無力感、自我設限、恐懼','掙脫、自由、新觀點、釋放、面對恐懼',
+'被蒙眼綑綁的人站在劍陣之中，但繩子其實很鬆，劍也沒擋住出路。代表自我設限：困住你的常常是想法。',
+'逆位表示開始掙脫，看見出路。',
+'感覺被困在關係中。逆位代表找回自由。','覺得被綁住、無法離開。逆位代表突破。','你比你以為的更自由。'],
+['焦慮、失眠、擔憂、惡夢、罪惡感','走出焦慮、求助、希望、釋放恐懼、焦慮加劇',
+'人物在深夜坐起掩面，牆上掛著九把劍。代表焦慮、恐懼與失眠——心中的擔憂往往比現實更可怕。',
+'逆位可能是開始走出焦慮，也可能是焦慮更重；關鍵在於向他人求助。',
+'為感情擔憂、胡思亂想。逆位代表走出陰霾。','工作壓力大到睡不著。逆位代表找到解法。','把擔憂說出來，找人聊聊。'],
+['結束、谷底、痛苦終結、失敗、背叛','復原、重生、最壞已過、抗拒結束、緩慢恢復',
+'十把劍插在倒地的人背上，但遠方的天色漸亮。代表觸底與痛苦的結束：最壞的已經發生，接下來只會更好。',
+'逆位表示正在復原，或還在抗拒已經結束的事。',
+'關係徹底結束。逆位代表慢慢走出來。','失敗、被裁、計畫終止。逆位代表重新站起。','最壞的已經過去，天快亮了。'],
+['好奇、求知、警覺、溝通、新想法','八卦、言語傷人、輕率、空談、窺探',
+'侍者舉劍站在風中，代表求知欲、警覺性與敏銳的觀察力。適合學習、蒐集資訊。',
+'逆位表示說話不經大腦、愛八卦，或只有想法沒有行動。',
+'喜歡鬥嘴，需要更多溝通。逆位代表言語傷人。','學習、研究、蒐集資訊。逆位代表散播謠言。','多聽多問，謹慎發言。'],
+['果斷、行動迅速、企圖心、直接、專注','衝動、魯莽、言語刻薄、沒有方向、急躁',
+'騎士揮劍衝鋒，代表果斷快速的行動與強烈的企圖心。',
+'逆位表示太急、不顧後果，或說話傷人。',
+'直接表白、快速發展。逆位代表衝突。','迅速推進、作風強勢。逆位代表魯莽出錯。','快很好，但要準。'],
+['清晰、獨立、直率、洞察、理性','冷酷、尖酸、苛刻、孤立、偏見',
+'王后高舉寶劍，眼神清明，代表理性、獨立、不受情緒左右的判斷。她直率誠實，能看穿虛假。',
+'逆位表示過於冷酷、尖酸，或被過去的傷害影響判斷。',
+'需要誠實、有界線的關係。逆位代表冷淡。','專業、分析力強。逆位代表過於苛刻。','坦率表達，但保留一點溫度。'],
+['權威、理性、真理、公正、專業','操控、冷酷、濫用權力、偏見、獨裁',
+'國王手握寶劍正面而坐，代表理性的權威、專業判斷與公正。可能代表律師、醫師或某個領域的專家。',
+'逆位表示用聰明才智操控他人，或過於冷酷無情。',
+'理性成熟的伴侶。逆位代表冷漠、控制。','專業權威、做出客觀決策。逆位代表濫用權力。','以事實和邏輯做判斷。']
+],
+p:[
+['新的財富機會、穩定、務實的開始、繁榮、實際','錯失機會、財務不穩、計畫不周、浪費、貪婪',
+'一隻手托著金幣伸出雲端，下方是一座花園，代表新的物質機會：新工作、投資、收入來源，或一個實實在在的開始。',
+'逆位表示財務機會溜走，或計畫不夠務實。',
+'穩定踏實的關係開始。逆位代表物質考量影響感情。','新工作、加薪、新的收入來源。逆位代表錯失機會。','把機會落實成具體的行動。'],
+['平衡、多工、彈性、調整、適應','失衡、混亂、應接不暇、財務吃緊、超出負荷',
+'人物雜耍著兩枚錢幣，背景波濤起伏，代表在多件事之間保持平衡、靈活應變。',
+'逆位表示忙不過來、失去平衡，或財務周轉困難。',
+'在感情與生活之間取得平衡。逆位代表忙到冷落對方。','多工、兼職。逆位代表應接不暇。','排出優先順序。'],
+['團隊合作、技藝、學習、專業、被認可','缺乏合作、品質不佳、不被重視、各自為政、技術不足',
+'工匠與兩位設計者在教堂中討論，代表團隊合作與專業技藝。你的能力被看見，透過合作能完成大事。',
+'逆位表示團隊不合、溝通不佳，或作品品質未達標準。',
+'共同經營、互相成就。逆位代表缺乏合作。','團隊專案、專業受到肯定。逆位代表協作失靈。','與專業的人合作，精進手藝。'],
+['保守、守財、控制、安全感、占有','吝嗇、貪婪、學會放手、財務損失、過度控制',
+'人物緊緊抱著錢幣，代表守住資源、追求安全感。適度儲蓄是好事，但過度則會變得封閉。',
+'逆位表示過度吝嗇，或開始學習放手；也可能有財務損失。',
+'占有欲強、害怕失去。逆位代表學會信任。','保守經營、守住地位。逆位代表固步自封。','守住該守的，但別抓得太緊。'],
+['困頓、匱乏、孤立、身心疲弱、失落','復原、得到幫助、走出困境、改善、重拾信心',
+'兩人在雪中走過教堂的窗外，代表物質或精神上的困頓，以及被排除在外的感受。幫助其實就在附近，只是你沒有看到。',
+'逆位表示困境逐漸改善，開始得到支援。',
+'感到孤單、被冷落。逆位代表關係修復。','失業、財務困難。逆位代表情況好轉。','開口求助，幫助就在身邊。'],
+['慷慨、施與受、分享、援助、公平','不對等、債務、施捨、附帶條件、自私',
+'富人拿著天秤，將錢分給窮人，代表施與受的平衡、慷慨與互助。你可能是給予的一方，也可能接受幫助。',
+'逆位表示給予附帶條件，或關係中付出不對等；也可能有債務問題。',
+'互相付出。逆位代表單方面付出。','獲得資助、加薪、獎金。逆位代表不公平的待遇。','樂於分享，也大方接受幫助。'],
+['耐心、評估、長期投資、等待收成、堅持','焦躁、投資失利、缺乏回報、放棄、急於求成',
+'農夫倚著鋤頭，看著結出果實的植物，代表投入之後的評估與等待。成果正在成長，需要耐心。',
+'逆位表示努力沒有得到回報，或急於求成。',
+'感情需要時間經營。逆位代表看不到未來。','長期投資、等待成果。逆位代表回報不如預期。','停下來評估，再繼續耕耘。'],
+['勤奮、精進、專注、技能、工匠精神','完美主義、缺乏動力、敷衍、重複乏味、方向錯誤',
+'工匠專心地雕刻一枚又一枚錢幣，代表勤奮工作、精進技能、專注於手上的事。',
+'逆位表示對工作失去熱情、敷衍了事，或陷入完美主義。',
+'用心經營關係。逆位代表忙於工作而冷落伴侶。','學習技能、專注工作。逆位代表倦怠。','一次專心做好一件事。'],
+['獨立、富足、自給自足、享受、成就','依賴、財務不穩、過度工作、虛榮、孤單',
+'優雅的女子站在葡萄園中，手上停著獵鷹，代表靠自己努力獲得的富足與獨立。',
+'逆位表示財務依賴他人，或過度追求物質而失去生活。',
+'能自己過得很好的獨立狀態。逆位代表依賴或孤單。','財務自由、成果豐碩。逆位代表過勞。','享受你努力得來的成果。'],
+['財富、家族、傳承、長久穩定、安全','家族糾紛、財務損失、繼承問題、不穩定、傳統束縛',
+'祖孫三代與狗在宅邸前，代表長久的財富、家族傳承與穩定的基礎。',
+'逆位表示家族或財務上的糾紛，或被傳統束縛。',
+'長久穩定、組成家庭。逆位代表家人反對。','穩定的事業、家族企業。逆位代表財務風險。','為長遠打算。'],
+['學習、新機會、務實、計畫、專注','缺乏進展、拖延、不切實際、學習障礙、錯失良機',
+'侍者專注地看著手中的錢幣，代表學習新技能、務實的計畫，以及新的財務機會。',
+'逆位表示拖延，計畫無法落實。',
+'慢慢發展的穩定關係。逆位代表缺乏進展。','進修、實習、新工作機會。逆位代表停滯。','踏實學習，一步步來。'],
+['穩健、可靠、勤勉、耐心、責任','停滯、無聊、懶散、過度保守、固執',
+'騎士騎著靜止不動的黑馬，代表穩健、可靠、腳踏實地。進展也許慢，但每一步都扎實。',
+'逆位表示過於保守、停滯，或變得懶散。',
+'可靠忠誠的伴侶。逆位代表乏味。','按部就班完成任務。逆位代表進度停滯。','穩穩走，持續做。'],
+['務實、照顧、富足、居家、可靠','工作與家庭失衡、過度操心、依賴、物質主義、忽略自己',
+'王后在花園中捧著錢幣，代表務實的照顧者，能兼顧家庭與事業，營造舒適富足的生活。',
+'逆位表示生活失衡或過度操心，也可能忽略了自己。',
+'溫暖可靠的伴侶。逆位代表過度付出。','能兼顧事業與生活。逆位代表蠟燭兩頭燒。','照顧好生活中的實際細節。'],
+['財富、成功、穩定、商業頭腦、保護','貪婪、物質至上、固執、財務失誤、控制',
+'國王坐在葡萄藤環繞的王座上，代表事業有成、財務穩健、懂得經營的領導者。',
+'逆位表示過於重視金錢、固執，或財務判斷失誤。',
+'可靠、能給人安全感的伴侶。逆位代表物質至上。','事業成功、投資得利。逆位代表貪婪冒進。','用務實與紀律累積長期的成果。']
+]};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROM=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const SYM=['○','☿','☽','♀','♈','♉','♊','♋','♌','♍','♃','♎','▽','♏','♐','♑','♂','♒','♓','☉','△','♄'].map(s=>s.length===1&&s.charCodeAt(0)>0x2600?s+'︎':s);
+const SUITS=[{k:'w',zh:'權杖',en:'Wands',el:'火',col:'#b4532a',m:'行動、熱情與企圖心'},{k:'c',zh:'聖杯',en:'Cups',el:'水',col:'#3f6f86',m:'情感、關係與直覺'},{k:'s',zh:'寶劍',en:'Swords',el:'風',col:'#5b6475',m:'思考、溝通、衝突與決斷'},{k:'p',zh:'錢幣',en:'Pentacles',el:'土',col:'#7a7a2e',m:'金錢、工作、身體與現實層面'}];
+const RZ=['王牌','二','三','四','五','六','七','八','九','十','侍者','騎士','王后','國王'];
+const REN=['Ace','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Page','Knight','Queen','King'];
+const RTOP=['A','II','III','IV','V','VI','VII','VIII','IX','X','侍者','騎士','王后','國王'];
+const C=[];
+MAJ.forEach((d,i)=>C.push({id:i,maj:true,num:i,zh:d[0],en:d[1],kU:d[2],kR:d[3],up:d[4],rv:d[5],love:d[6],work:d[7],adv:d[8]}));
+SUITS.forEach((s,si)=>MIN[s.k].forEach((d,r)=>C.push({id:C.length,maj:false,suit:si,r,zh:s.zh+RZ[r],en:REN[r]+' of '+s.en,kU:d[0],kR:d[1],up:d[2],rv:d[3],love:d[4],work:d[5],adv:d[6]})));
+
+const SPREADS={
+ one:{n:'單張指引',p:[['指引','此刻最需要你注意的訊息與能量。']]},
+ three:{n:'過去・現在・未來',p:[['過去','造成目前局面的背景與過去的影響。'],['現在','你目前的狀態，以及正在發生的事。'],['未來','照現在的方向發展下去，可能的走向。']]},
+ advice:{n:'現況・阻礙・建議',p:[['現況','你目前所處的情況。'],['阻礙','擋在你面前的挑戰或盲點。'],['建議','可以採取的態度或行動。']]},
+ love:{n:'關係五張',p:[['你的心意','你在這段關係中的真實感受與想法。'],['對方的心意','對方的感受，以及他看待這段關係的方式。'],['關係現況','兩人之間目前的狀態。'],['阻礙','影響關係發展的問題。'],['未來走向','這段關係接下來可能的發展。']]},
+ celtic:{n:'凱爾特十字',p:[['現況','問題的核心，你目前的處境。'],['阻礙','橫在現況之上的挑戰（有時是助力）。'],['根源','問題的深層基礎與潛意識因素。'],['過去','正在離開的過去影響。'],['目標','你意識層面的期望，或可能達到的最佳結果。'],['近未來','接下來不久會發生的事。'],['自我','你面對這件事的態度與立場。'],['環境','周遭的人與外在環境的影響。'],['希望與恐懼','你內心的期待與擔憂。'],['結果','綜合以上，事情最可能的走向。']]}
+};
+const TOPICS={all:'綜合',love:'感情',work:'事業'};
+
+/* ---------- Tarot API (tarotapi.dev) ---------- */
+const API='https://tarotapi.dev/api/v1';
+const RC=['ac','02','03','04','05','06','07','08','09','10','pa','kn','qu','ki'],PF={w:'wa',c:'cu',s:'sw',p:'pe'};
+C.forEach(c=>c.code=c.maj?'ar'+String(c.num).padStart(2,'0'):PF[SUITS[c.suit].k]+RC[c.r]);
+const BY={};C.forEach(c=>BY[c.code]=c.id);
+const W={};let SRC='local';
+async function api(path){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(API+path,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+function pill(s,txt){const e=$('#api');e.dataset.s=s;e.textContent=txt}
+async function loadAll(){
+ try{const d=await api('/cards');(d.cards||[]).forEach(x=>{if(x&&typeof x.name_short==='string'&&x.name_short in BY)W[x.name_short]=x});pill('on','已連線 Tarot API');if(location.hash==='#library')renderLib();if(S.open.some(Boolean))renderRead()}
+ catch(e){pill('off','Tarot API 無法連線，使用內建牌庫')}
+}
+function waite(c,r){
+ const x=W[c.code];if(!x)return'';
+ const up=`<p><b>正位</b>${esc(x.meaning_up||'')}</p>`,rv=`<p><b>逆位</b>${esc(x.meaning_rev||'')}</p>`;
+ return `<details class="wt"><summary>Waite 原典（Tarot API：${esc(x.name||'')}）</summary>${r?rv+up:up+rv}<p><b>牌面</b>${esc(x.desc||'')}</p></details>`;
+}
+
+/* ---------- card art: hand-drawn ink on parchment ---------- */
+const INK='#3a2817',G='#8a6a2c',PAPER='#f1e4c2';
+const L=(d,w=1.3)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const F=(d,f=INK,w=1.1)=>`<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const H=d=>F(d,'url(#hatch)');
+const O=(x,y,r,f='none',w=1.2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${INK}" stroke-width="${w}"/>`;
+const WASH=(d,c,o=.35)=>`<path d="${d}" fill="${c}" fill-opacity="${o}" stroke="none"/>`;
+function star(r,n,ri){let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,rr=i%2?ri:r;p.push((Math.cos(a)*rr).toFixed(1)+','+(Math.sin(a)*rr).toFixed(1))}return p.join(' ')}
+const ST=(x,y,r,n=8,f=INK)=>`<polygon transform="translate(${x} ${y})" points="${star(r,n,r*.42)}" fill="${f}" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/>`;
+function rays(x,y,r1,r2,n,wavy){let s='';for(let i=0;i<n;i++){const a=i*2*Math.PI/n,c=Math.cos(a),si=Math.sin(a);if(wavy&&i%2){const m=(r1+r2)/2;s+=`M${(x+c*r1).toFixed(1)},${(y+si*r1).toFixed(1)} Q${(x+c*m-si*3).toFixed(1)},${(y+si*m+c*3).toFixed(1)} ${(x+c*r2).toFixed(1)},${(y+si*r2).toFixed(1)} `}else s+=`M${(x+c*r1).toFixed(1)},${(y+si*r1).toFixed(1)} L${(x+c*(i%2?r2*.85:r2)).toFixed(1)},${(y+si*(i%2?r2*.85:r2)).toFixed(1)} `}return L(s,1)}
+const SUN=(x,y,r,face)=>rays(x,y,r+2,r+9,16,true)+O(x,y,r,PAPER)+(face?L(`M${x-4},${y-2}h1 M${x+3},${y-2}h1 M${x-4},${y+3} q4,3 8,0`,1):'');
+const CLOUD=(x,y,s=1)=>F(`M${x-14*s},${y} q-2,-8 6,-8 q2,-8 10,-5 q6,-6 12,1 q8,0 6,8 q4,6 -4,6 h-26 q-6,-1 -4,-2 z`,PAPER,1.1);
+const WAVES=(y,x1=16,x2=124)=>{let d='';for(let k=0;k<3;k++){d+=`M${x1},${y+k*5}`;for(let x=x1;x<x2;x+=10)d+=` q5,-3 10,0`}return L(d,.9)};
+const GRASS=y=>{let d=`M16,${y} Q70,${y-6} 124,${y}`;for(let x=22;x<122;x+=9)d+=` M${x},${y-2} l2,-5 M${x+3},${y-2} l-1,-4`;return L(d,.9)};
+const HEAD=(x,y,r=6)=>O(x,y,r,PAPER);
+const ROBE=(x,y,wt,wb,h,f=PAPER)=>F(`M${x-wt},${y} Q${x-wb-2},${y+h*.6} ${x-wb},${y+h} L${x+wb},${y+h} Q${x+wb+2},${y+h*.6} ${x+wt},${y} Z`,f);
+const LEM=(x,y)=>L(`M${x-10},${y} c0,-6 9,-6 10,0 c1,6 10,6 10,0 c0,-6 -9,-6 -10,0 c-1,6 -10,6 -10,0`,1.2);
+const RED='#9c3b25',BLUE='#3f6f86',GOLDW='#c99a3c',GREEN='#6b7a2e';
+
+const MART=[
+/*0 fool*/()=>SUN(112,52,7)+L('M16,150 L32,134 L46,146 L66,122 L92,150 L124,138',1)+H('M16,198 L16,160 Q40,150 64,162 L72,198 Z')+
+ WASH('M56,99 L49,128 L71,128 L64,99 Z',GOLDW,.5)+F('M56,99 L49,128 L71,128 L64,99 Z','none')+HEAD(60,92)+L('M58,86 q4,-9 12,-10')+L('M55,128 L50,148 M65,128 L76,144')+L('M58,105 L44,113')+O(42,114,2.5,'#fff',.9)+L('M63,104 L80,92')+L('M75,98 L94,76',1.6)+O(96,74,5,'url(#hatch)')+
+ L('M82,160 q4,-8 12,-4 l3,-6 l3,6 q3,4 -2,8 l-4,0 l-2,6 M86,160 l-2,6',1.1),
+/*1 magician*/()=>LEM(70,54)+WASH('M64,80 L56,140 L84,140 L76,80 Z',RED,.45)+ROBE(70,80,6,14,60,'none')+HEAD(70,72)+L('M75,86 L90,64')+L('M88,67 L97,52',2.4)+L('M65,88 L52,112')+
+ H('M22,140 H118 V150 H22 Z')+L('M28,150 V194 M112,150 V194',1.4)+F('M34,126 h12 q0,9 -6,10 v4 h-2 v-4 q-6,-1 -4,-10 z',PAPER)+L('M54,136 L76,136 M58,132 v8',1.4)+O(92,131,7,PAPER)+`<polygon transform="translate(92 131)" points="${star(5,5,2)}" fill="none" stroke="${INK}" stroke-width=".8"/>`+L('M106,120 V140',2.2)+
+ [30,46,62,78,94,110].map(x=>O(x,186,3.5,'#fff',.9)+L(`M${x},190 v6`,.8)).join(''),
+/*2 priestess*/()=>F('M20,48 H36 V198 H20 Z',INK)+`<text x="28" y="66" text-anchor="middle" fill="${PAPER}" font-family="IM Fell English,serif" font-size="11">B</text>`+F('M104,48 H120 V198 H104 Z',PAPER)+`<text x="112" y="66" text-anchor="middle" fill="${INK}" font-family="IM Fell English,serif" font-size="11">J</text>`+
+ [[48,58],[92,58],[46,110],[94,110],[50,150],[90,150]].map(([x,y])=>O(x,y,3,'url(#hatch)',.8)).join('')+
+ WASH('M60,90 L50,172 L90,172 L80,90 Z',BLUE,.45)+ROBE(70,90,9,20,82,'none')+HEAD(70,82)+L('M62,72 q8,9 16,0',1.3)+O(70,70,3,PAPER,1)+L('M66,104 h8 M70,100 v8',1.2)+F('M60,124 h20 v9 h-20 z',PAPER)+F('M50,184 q20,14 40,0 q-20,7 -40,0 z',INK),
+/*3 empress*/()=>[...Array(9)].map((_,i)=>{const a=Math.PI*(1.1+i*.1);return ST(70+Math.cos(a)*18,80+Math.sin(a)*18,3,5)}).join('')+
+ L('M22,70 q-4,20 4,40 q6,-22 -4,-40 M118,70 q4,20 -4,40 q-6,-22 4,-40',1)+WASH('M60,92 L44,176 L96,176 L80,92 Z',RED,.3)+ROBE(70,92,10,26,84,'none')+[[60,120],[78,130],[66,150],[84,158],[54,160]].map(([x,y])=>O(x,y,2.4,'url(#hatch)',.7)).join('')+
+ L('M63,78 q-6,14 -4,24 M77,78 q6,14 4,24',1)+HEAD(70,82)+F('M94,140 q8,-10 14,0 q4,10 -7,22 q-11,-12 -7,-22 z',PAPER)+L('M101,145 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M101,148 v7 M98,152 h6',.9)+
+ [24,34,106,116].map(x=>L(`M${x},198 V178`+[0,1,2].map(k=>` M${x},${182+k*5} q-4,-3 -5,-7 M${x},${182+k*5} q4,-3 5,-7`).join(''),.9)).join(''),
+/*4 emperor*/()=>L('M16,120 L34,96 L46,112 L62,84 L78,108 L94,90 L124,124',1)+H('M38,104 H102 V198 H38 Z')+F('M44,110 H96 V198 H44 Z',PAPER)+
+ [40,100].map(x=>O(x,102,7,PAPER)+L(`M${x-3},102 a3,3 0 1,1 3,3`,1)).join('')+WASH('M58,100 L50,180 L90,180 L82,100 Z',RED,.5)+ROBE(70,100,10,22,80,'none')+HEAD(70,92)+
+ L('M64,86 l2,-8 l4,5 l4,-5 l2,8',1.2)+L('M65,97 q5,10 10,0',1)+L('M88,112 V148',1.6)+O(88,108,4,'none',1.4)+O(52,124,4,'url(#hatch)',1),
+/*5 hierophant*/()=>H('M22,50 H34 V198 H22 Z')+H('M106,50 H118 V198 H106 Z')+WASH('M58,98 L48,172 L92,172 L82,98 Z',RED,.45)+ROBE(70,98,11,24,74,'none')+HEAD(70,90)+
+ F('M63,84 q7,-22 14,0 z',PAPER)+L('M64,78 h12 M65,72 h10',1)+L('M80,108 l10,-10 M90,98 l-2,-6 M90,98 l2,-5',1.2)+L('M54,104 V170 M50,110 h8 M51,116 h6 M52,122 h4',1.2)+
+ L('M58,182 l24,10 M58,192 l24,-10',1.6)+O(56,182,3,PAPER,1)+O(84,182,3,PAPER,1)+O(40,190,6,'url(#hatch)')+O(100,190,6,'url(#hatch)'),
+/*6 lovers*/()=>SUN(70,56,8)+L('M54,74 q-20,-6 -28,10 q14,-4 26,0 M86,74 q20,-6 28,10 q-14,-4 -26,0',1.1)+CLOUD(70,78,1)+
+ L('M28,112 V180',2)+[[22,112],[32,108],[26,122],[36,118]].map(([x,y])=>O(x,y,3,'url(#hatch)',.8)).join('')+L('M112,108 V180 M106,112 q6,-10 6,-4 q6,-6 6,4',1.2)+
+ HEAD(48,128)+L('M48,134 V166 M48,142 l10,6 M48,166 l-4,22 M48,166 l4,22',1.2)+HEAD(92,128)+L('M92,134 V166 M92,142 l-10,6 M92,166 l-4,22 M92,166 l4,22',1.2)+L('M60,198 L70,160 L80,198',1),
+/*7 chariot*/()=>H('M30,54 H110 V62 H30 Z')+[40,54,70,86,100].map(x=>ST(x,70,2.5,5)).join('')+L('M34,62 V112 M106,62 V112',1.4)+L('M16,128 H124',1)+
+ HEAD(70,88)+ST(70,78,4,8,PAPER)+H('M60,96 H80 V112 H60 Z')+F('M38,112 H102 V150 H38 Z',PAPER)+L('M58,128 q12,-10 24,0 M64,128 q6,4 12,0',1)+O(70,126,3,'none',1)+
+ F('M34,176 q2,-14 14,-14 h10 v18 h-24 z',INK)+O(46,160,5,INK)+F('M82,176 q2,-14 14,-14 h10 v18 h-24 z',PAPER)+O(94,160,5,PAPER)+L('M38,150 L44,162 M102,150 L96,162',1),
+/*8 strength*/()=>LEM(60,58)+WASH('M54,82 L44,170 L76,170 L66,82 Z','#fff',.6)+ROBE(60,82,6,16,88,'none')+HEAD(60,76)+L('M52,72 q8,-6 16,0',1)+[0,1,2,3].map(k=>O(52+k*5,82+k*2,1.6,'none',.8)).join('')+
+ L('M64,96 L84,128 M58,98 L76,140',1.2)+rays(88,142,15,24,22,false)+O(88,142,15,GOLDW,1.3)+L('M83,138 h1 M93,138 h1 M86,146 q2,3 4,0 M88,143 v3',1.1)+L('M16,190 Q70,182 124,190',1),
+/*9 hermit*/()=>ST(30,56,2,4)+ST(108,64,2.5,4)+ST(96,48,1.5,4)+L('M16,198 L40,166 L58,180 L80,150 L104,172 L124,160',1.1)+
+ H('M70,70 q-14,6 -16,26 L46,170 L88,170 L84,96 q-2,-20 -14,-26 z')+O(70,86,6,PAPER)+L('M90,74 V186',1.8)+L('M52,98 L40,92',1.2)+F('M32,94 h14 l2,6 v12 l-2,6 h-14 l-2,-6 v-12 z',PAPER)+`<polygon transform="translate(39 106)" points="${star(5,6,2.5)}" fill="${GOLDW}" stroke="${INK}" stroke-width=".7"/>`+rays(39,106,14,19,12,false),
+/*10 wheel*/()=>O(70,118,40,PAPER,1.6)+O(70,118,30,'none',1)+O(70,118,9,'url(#hatch)')+L([...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return `M${(70+Math.cos(a)*9).toFixed(1)},${(118+Math.sin(a)*9).toFixed(1)} L${(70+Math.cos(a)*30).toFixed(1)},${(118+Math.sin(a)*30).toFixed(1)}`}).join(' '),1)+
+ ['T','A','R','O'].map((t,i)=>{const a=-Math.PI/2+i*Math.PI/2;return `<text x="${(70+Math.cos(a)*35).toFixed(1)}" y="${(118+Math.sin(a)*35+3.5).toFixed(1)}" text-anchor="middle" fill="${INK}" font-family="IM Fell English,serif" font-size="10">${t}</text>`}).join('')+
+ CLOUD(32,60,.7)+CLOUD(108,60,.7)+CLOUD(32,186,.7)+CLOUD(108,186,.7)+L('M26,100 q8,8 0,16 q-8,8 0,16 q8,8 0,16',1.3)+F('M62,74 l8,-12 l8,12 z',PAPER),
+/*11 justice*/()=>H('M18,50 H30 V198 H18 Z')+H('M110,50 H122 V198 H110 Z')+WASH('M60,90 L48,182 L92,182 L80,90 Z',RED,.45)+ROBE(70,90,10,22,92,'none')+HEAD(70,80)+F('M63,72 h14 v-6 l-3,3 l-4,-5 l-4,5 l-3,-3 z',PAPER)+
+ L('M94,54 V112',2)+L('M88,108 h12 M94,112 v8',1.6)+L('M80,100 L94,104',1.1)+L('M64,104 L48,112 M30,114 H58 M44,108 V114',1.1)+L('M30,114 l-6,16 h12 z M58,114 l-6,16 h12 z',1),
+/*12 hanged*/()=>L('M28,48 H112',3)+L('M34,48 V198 M106,48 V198',2.4)+[60,90,120,150].map(y=>L(`M34,${y} q6,-2 8,-6 M106,${y+10} q-6,-2 -8,-6`,.9)).join('')+
+ L('M70,48 V58',1.2)+L('M70,58 L70,102 M70,74 L84,88 L70,96',1.6)+WASH('M62,102 L60,142 L80,142 L78,102 Z',BLUE,.45)+F('M62,102 L60,142 L80,142 L78,102 Z','none')+L('M62,108 L54,128 L62,142 M78,108 L86,128 L78,142',1.1)+rays(70,152,12,20,16,false)+O(70,152,12,GOLDW,1)+HEAD(70,152),
+/*13 death*/()=>L('M16,164 H124',1)+WAVES(172,60,124)+H('M96,120 H106 V164 H96 Z')+H('M112,116 H122 V164 H112 Z')+rays(109,162,6,14,9,false)+
+ L('M38,52 V198',1.6)+F('M38,54 H82 V90 H38 Z',INK)+[0,72,144,216,288].map(a=>`<ellipse cx="60" cy="66" rx="4" ry="6" transform="rotate(${a} 60 72)" fill="${PAPER}"/>`).join('')+O(60,72,2.5,INK,.8)+
+ O(70,176,9,PAPER)+L('M66,174 h2 M72,174 h2 M66,182 h8 M68,182 v3 M72,182 v3',1.2),
+/*14 temperance*/()=>SUN(108,56,6)+L('M100,62 L84,108',.8)+L('M70,82 q-26,-10 -40,8 q16,-2 30,10 M70,82 q26,-10 40,8 q-16,-2 -30,10',1.1)+WASH('M62,92 L54,170 L86,170 L78,92 Z','#fff',.7)+ROBE(70,92,8,16,78,'none')+
+ F('M64,102 h12 v12 h-12 z',PAPER)+F('M70,103 l5,9 h-10 z',GOLDW)+HEAD(70,82)+O(70,70,2,GOLDW,.8)+F('M42,104 h12 q0,9 -6,11 v5 h-2 v-5 q-6,-2 -4,-11 z',PAPER)+F('M88,128 h12 q0,9 -6,11 v5 h-2 v-5 q-6,-2 -4,-11 z',PAPER)+
+ L('M50,106 Q70,100 92,128 M52,110 Q72,106 92,132',.9)+WAVES(180,16,70)+L('M80,196 Q96,150 106,64',.9),
+/*15 devil*/()=>H('M70,74 q-30,-24 -52,-4 q14,0 18,10 q10,-6 18,6 z')+H('M70,74 q30,-24 52,-4 q-14,0 -18,10 q-10,-6 -18,6 z')+`<polygon transform="translate(70 54) rotate(180)" points="${star(8,5,3.2)}" fill="none" stroke="${INK}" stroke-width="1"/>`+
+ L('M58,78 q-12,-10 -6,-20 M82,78 q12,-10 6,-20',1.6)+F('M60,78 h20 q2,20 -10,30 q-12,-10 -10,-30 z',PAPER)+L('M64,86 h3 M73,86 h3 M68,100 l2,6 l2,-6',1)+H('M48,138 H92 V160 H48 Z')+
+ L('M56,160 Q50,170 40,166 M84,160 Q90,170 100,166',1)+HEAD(36,152,5)+L('M36,157 V184 M36,184 l-4,12 M36,184 l4,12 M36,184 q-8,0 -10,-8',1.1)+HEAD(104,152,5)+L('M104,157 V184 M104,184 l-4,12 M104,184 l4,12 M104,184 q8,0 10,-8',1.1),
+/*16 tower*/()=>F('M20,72 q4,-14 18,-12 q8,-10 20,-2 q10,-4 12,6 h-50 z',INK)+F('M58,52 l-10,22 h8 l-10,22 l22,-28 h-8 l8,-16 z',GOLDW)+H('M24,198 Q40,172 56,170 H84 Q100,172 116,198 Z')+
+ F('M56,78 H84 V170 H56 Z',PAPER)+L('M56,92 H84',1)+F('M62,104 h8 v14 h-8 z',INK)+F('M72,134 h8 v14 h-8 z',INK)+L('M64,112 q2,-5 4,0 M74,142 q2,-5 4,0',1,)+
+ `<g transform="rotate(-24 70 70)">${F('M60,76 l2,-12 l4,6 l4,-8 l4,8 l4,-6 l2,12 z',GOLDW)}</g>`+[[36,96],[100,104],[44,130],[106,140],[30,160],[96,84]].map(([x,y])=>F(`M${x},${y} q3,4 0,7 q-3,-3 0,-7 z`,GOLDW,.8)).join('')+HEAD(96,118,4)+L('M96,122 L104,136 M98,126 l8,-4 M96,126 l-6,4',1),
+/*17 star*/()=>ST(70,62,20,8,GOLDW)+ST(70,62,9,8,PAPER)+[[28,50],[112,50],[24,84],[116,84],[34,112],[106,112],[92,36]].map(([x,y])=>ST(x,y,5,8,PAPER)).join('')+
+ HEAD(62,124)+L('M62,130 L60,154 L80,164 M60,154 L54,176 L70,176 M62,136 L44,150 M62,136 L84,146',1.2)+F('M38,146 h8 l2,8 h-12 z',PAPER)+F('M84,140 h8 l2,8 h-12 z',PAPER)+L('M40,154 q-2,14 4,28 M90,148 q6,12 8,22',.9)+WAVES(182,16,70)+L('M96,196 V150 M96,156 q8,-6 12,-2 q-6,6 -12,2',1),
+/*18 moon*/()=>O(70,68,22,PAPER,1.4)+F('M70,46 a22,22 0 0,1 0,44 a16,22 0 0,0 0,-44 z',GOLDW,1)+L('M62,62 h3 M60,74 q4,3 8,0',1)+[[40,100],[54,104],[86,104],[100,100],[70,98]].map(([x,y])=>F(`M${x},${y} q3,4 0,7 q-3,-3 0,-7 z`,GOLDW,.8)).join('')+
+ H('M20,112 H32 V158 H20 Z')+H('M108,112 H120 V158 H108 Z')+L('M16,158 H124',1)+L('M70,160 q-14,8 0,14 q12,6 -4,12 q-8,4 0,12',1.2)+
+ F('M42,152 l4,-8 l3,6 h8 l2,6 h-17 z',INK)+F('M84,152 l4,-8 l3,6 h8 l2,6 h-17 z',PAPER)+WAVES(184,16,124)+F('M64,190 q6,-6 12,0 q-6,4 -12,0 z',RED,.9),
+/*19 sun*/()=>SUN(70,80,22,true)+L('M16,154 H124 M16,168 H124 M16,154 V168 M124,154 V168',1.2)+[30,52,74,96,118].map(x=>L(`M${x-6},154 v14`,.7)).join('')+
+ [32,56,84,108].map(x=>L(`M${x},154 V138`,1.1)+rays(x,132,4,8,10,false)+O(x,132,4,'url(#hatch)',1)).join('')+GRASS(194),
+/*20 judgement*/()=>CLOUD(56,72,1.3)+HEAD(64,52,6)+L('M56,58 q-18,-10 -30,4 M72,58 q18,-12 32,2',1.1)+L('M70,58 L104,84 M100,78 l6,10 l-10,-2',1.6)+F('M84,70 h12 v10 h-12 z',PAPER)+L('M90,71 v8 M86,75 h8',.9)+
+ WAVES(178,16,124)+[[28,150],[62,156],[96,150]].map(([x,y])=>F(`M${x-10},${y+10} h20 v8 h-20 z`,'url(#hatch)')+HEAD(x,y-6,5)+L(`M${x},${y-1} V${y+10} M${x},${y+2} l-7,-10 M${x},${y+2} l7,-10`,1.1)).join(''),
+/*21 world*/()=>`<ellipse cx="70" cy="120" rx="30" ry="46" fill="none" stroke="${GREEN}" stroke-width="4" stroke-dasharray="3 3"/><ellipse cx="70" cy="120" rx="30" ry="46" fill="none" stroke="${INK}" stroke-width=".8"/>`+L('M64,72 l12,-6 M64,66 l12,6 M64,174 l12,-6 M64,168 l12,6',1.6)+
+ HEAD(70,98,5)+WASH('M66,104 q-10,16 2,34 q10,-8 4,-34 z',RED,.6)+L('M70,103 V136 M70,136 l-8,14 M70,136 l6,8 l-8,6 M70,110 L58,104 M70,110 L82,116',1.1)+L('M56,98 v12 M84,112 v12',1.4)+
+ O(24,52,7,PAPER)+O(116,52,7,'url(#hatch)')+L('M110,48 l-6,-4 M122,48 l6,-4',1)+O(24,188,7,GOLDW,1)+rays(24,188,7,11,10,false)+O(116,188,7,PAPER)+L('M110,184 q-4,-6 -2,-10 M122,184 q4,-6 2,-10',1.1)
+];
+
+function glyph(k,c){
+ if(k==='w')return WASH('M-3,-20 L3,-20 L3,20 L-3,20 Z',c,.4)+L('M-1,-20 q-2,10 0,20 q2,10 -1,20 M2,-20 q2,12 0,22 q-2,8 1,18',1)+L('M-1,-20 q2,-2 4,0',1)+F('M2,-8 q8,-6 10,-2 q-4,6 -10,2 z',GREEN,.7)+F('M-1,6 q-8,-6 -10,-2 q4,6 10,2 z',GREEN,.7);
+ if(k==='c')return WASH('M-11,-16H11C11,-1 6,3 2,4.5V12H7V16H-7V12H-2V4.5C-6,3 -11,-1 -11,-16Z',c,.45)+L('M-11,-16H11C11,-1 6,3 2,4.5V12H7V16H-7V12H-2V4.5C-6,3 -11,-1 -11,-16Z',1.1)+L('M-9,-10 q9,3 18,0',.7);
+ if(k==='s')return WASH('M0,-22L3,-14V6H-3V-14Z',c,.45)+L('M0,-22L3,-14V6H-3V-14Z M0,-16 V4',1)+F('M-9,6 q9,-3 18,0 v3 q-9,-2 -18,0 z',GOLDW,.9)+L('M0,9 V17',2.2)+O(0,19,2.2,GOLDW,.8);
+ return O(0,0,14,c,1.1).replace('fill="'+c+'"',`fill="${c}" fill-opacity=".4"`)+O(0,0,11,'none',.8)+`<polygon points="${star(9,5,3.6)}" fill="none" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>`;
+}
+const PIPS={1:[[70,116]],2:[[70,80],[70,154]],3:[[70,68],[70,116],[70,164]],4:[[46,78],[94,78],[46,156],[94,156]],5:[[46,72],[94,72],[70,116],[46,160],[94,160]],6:[[46,66],[94,66],[46,116],[94,116],[46,166],[94,166]],7:[[46,62],[94,62],[70,88],[46,116],[94,116],[46,166],[94,166]],8:[[46,58],[94,58],[46,96],[94,96],[46,134],[94,134],[46,172],[94,172]],9:[[44,58],[96,58],[44,96],[96,96],[70,116],[44,136],[96,136],[44,174],[96,174]],10:[[44,56],[96,56],[70,74],[44,94],[96,94],[44,138],[96,138],[70,158],[44,176],[96,176]]};
+const HAT=[
+ x=>F(`M${x-11},90 q11,-16 22,0 z`,RED,1)+L(`M${x+8},84 q10,-10 14,-24`,1.1),
+ x=>H(`M${x-11},96 q0,-20 11,-20 q11,0 11,20 z`)+L(`M${x-8},92 h16`,1.4)+L(`M${x},76 q8,-14 18,-12 q-6,4 -8,12`,1.1),
+ x=>F(`M${x-10},86 l2,-12 l4,6 l4,-8 l4,8 l4,-6 l2,12 z`,GOLDW,1)+L(`M${x-11},90 q-6,22 -4,42 M${x+11},90 q6,22 4,42`,.9),
+ x=>F(`M${x-11},86 l1,-14 l5,7 l5,-10 l5,10 l5,-7 l1,14 z`,GOLDW,1)+F(`M${x-9},111 q9,18 18,0 q-9,5 -18,0 z`,'url(#hatch)',.9)
+];
+function court(s,r){
+ const back=r<=11?L('M16,150 L36,132 L52,142 L72,120 L96,140 L124,128',1)+GRASS(194):L('M38,198 V92 Q38,52 70,52 Q102,52 102,92 V198',1.4)+L('M44,198 V94 Q44,58 70,58 Q96,58 96,94 V198',.7);
+ return back+WASH('M40,190 Q42,132 70,124 Q98,132 100,190 Z',s.col,.35)+F('M40,190 Q42,132 70,124 Q98,132 100,190 Z','none')+L('M70,124 V190 M58,128 q12,10 24,0',.9)+HEAD(70,104,12)+L('M65,102 h2 M73,102 h2 M66,110 q4,3 8,0',1)+HAT[r-10](70)+
+ `<g transform="translate(104 140) scale(1.05)">${glyph(s.k,s.col)}</g>`;
+}
+function frame(inner,top,bottom){
+ const bs=bottom.length>4?14:16;
+ return `<svg viewBox="0 0 140 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(bottom)}"><rect width="140" height="240" rx="9" fill="url(#paperG)"/><rect width="140" height="240" rx="9" filter="url(#grain)" opacity=".9"/>
+ <g filter="url(#rough)"><rect x="7" y="7" width="126" height="226" rx="4" fill="none" stroke="${INK}" stroke-width="1.4"/><rect x="11" y="40" width="118" height="160" fill="none" stroke="${INK}" stroke-width=".8"/>${[[11,11],[129,11],[11,229],[129,229]].map(([x,y])=>O(x,y,1.6,INK,.5)).join('')}
+ <svg x="11" y="40" width="118" height="160" viewBox="11 40 118 160" overflow="hidden">${inner}</svg></g>
+ <text x="70" y="31" text-anchor="middle" fill="${INK}" font-family="IM Fell English,serif" font-size="${/[一-鿿]/.test(top)?13:15}">${esc(top)}</text><text x="70" y="221" text-anchor="middle" fill="${INK}" font-family="LXGW WenKai TC,serif" font-size="${bs}" font-weight="700">${esc(bottom)}</text></svg>`;
+}
+function front(c){
+ if(c.maj)return frame(MART[c.num](),ROM[c.num],c.zh);
+ const s=SUITS[c.suit];let inner='';
+ if(c.r===0)inner=CLOUD(70,176,1.3)+rays(70,112,30,44,24,false)+`<g transform="translate(70 112) scale(2)">${glyph(s.k,s.col)}</g>`+[[34,70],[106,70],[30,150],[110,150]].map(([x,y])=>F(`M${x},${y} q3,4 0,7 q-3,-3 0,-7 z`,GOLDW,.8)).join('');
+ else if(c.r<10){const n=c.r+1,sc=n<=3?1.1:n<=6?.95:.82;inner=GRASS(196)+PIPS[n].map(([x,y])=>`<g transform="translate(${x} ${y}) scale(${sc})">${glyph(s.k,s.col)}</g>`).join('')}
+ else inner=court(s,c.r);
+ return frame(inner,RTOP[c.r],c.zh);
+}
+const BACK=`<svg viewBox="0 0 140 240" xmlns="http://www.w3.org/2000/svg"><rect width="140" height="240" rx="9" fill="url(#paperG)"/><rect width="140" height="240" rx="9" filter="url(#grain)" opacity=".9"/><g filter="url(#rough)">
+<rect x="7" y="7" width="126" height="226" rx="4" fill="none" stroke="${INK}" stroke-width="1.4"/><rect x="13" y="13" width="114" height="214" rx="3" fill="none" stroke="${INK}" stroke-width=".7" stroke-dasharray="2 3"/>
+${rays(70,120,30,46,32,true)}${O(70,120,26,PAPER,1.4)}${F('M70,98 a22,22 0 1,0 0,44 a16,22 0 1,1 0,-44 z',GOLDW,1)}${ST(70,120,6,8,INK)}
+${[[30,40],[110,40],[30,200],[110,200],[70,32],[70,208]].map(([x,y])=>ST(x,y,5,8,PAPER)).join('')}${L('M24,70 q10,10 0,20 q-10,10 0,20 M116,150 q-10,10 0,20 q10,10 0,20',1)}</g></svg>`;
+
+const ART={};const art=id=>ART[id]||(ART[id]=front(C[id]));
+
+/* ---------- state ---------- */
+const S={spread:'three',topic:'all',rev:true,deck:[],picked:[],open:[]};
+try{const o=JSON.parse(localStorage.getItem('tarot-prefs')||'{}');if(SPREADS[o.spread])S.spread=o.spread;if(TOPICS[o.topic])S.topic=o.topic;if(typeof o.rev==='boolean')S.rev=o.rev;if(o.q)$('#q').value=o.q}catch(e){}
+const save=()=>{try{localStorage.setItem('tarot-prefs',JSON.stringify({spread:S.spread,topic:S.topic,rev:S.rev,q:$('#q').value}))}catch(e){}};
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const need=()=>SPREADS[S.spread].p.length;
+
+function chipsRender(){
+ $('#spreads').innerHTML=Object.entries(SPREADS).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.spread}">${v.n}<span style="opacity:.65"> ${v.p.length}張</span></button>`).join('');
+ $('#topics').innerHTML=Object.entries(TOPICS).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k===S.topic}">${v}</button>`).join('');
+ $('#rev').checked=S.rev;
+}
+let RID=0;
+async function shuffleDeck(){
+ try{const d=await api('/cards/random?n=78');const ids=(d.cards||[]).map(x=>BY[x&&x.name_short]).filter(v=>v!==undefined);
+  if(new Set(ids).size!==78)throw new Error('incomplete');SRC='api';if($('#api').dataset.s!=='on')pill('on','已連線 Tarot API');return ids}
+ catch(e){SRC='local';pill('off','Tarot API 無法連線，使用內建牌庫');const d=[...C.keys()];for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
+}
+async function newRound(anim){
+ const my=++RID;S.picked=[];S.open=[];S.deck=[];
+ $('#deck').hidden=true;$('#board').innerHTML='';$('#status').innerHTML='<p>正在向 Tarot API 洗牌…</p>';renderRead();
+ const d=await shuffleDeck();if(my!==RID)return;
+ S.deck=d;
+ const dk=$('#deck');dk.hidden=false;
+ dk.innerHTML=d.map((_,i)=>`<button data-k="${i}" style="--dx:${rnd(40)-20}" aria-label="抽第 ${i+1} 張"></button>`).join('');
+ if(anim){dk.classList.remove('mix');void dk.offsetWidth;dk.classList.add('mix')}
+ renderBoard();renderStatus();renderRead();
+}
+function pick(k){
+ if(S.picked.length>=need()||!S.deck.length)return;
+ const b=$('#deck').querySelector(`[data-k="${k}"]`);if(!b||b.classList.contains('gone'))return;
+ b.classList.add('gone');
+ S.picked.push({id:S.deck[k],r:S.rev&&rnd(2)===1});S.open.push(false);
+ renderBoard(S.picked.length-1);renderStatus();
+ if(S.picked.length===need())setTimeout(()=>{$('#deck').hidden=true},300);
+}
+function autoPick(){
+ const left=[...$('#deck').querySelectorAll('button:not(.gone)')];
+ let t=0;while(S.picked.length<need()&&left.length){const b=left.splice(rnd(left.length),1)[0];setTimeout(()=>pick(+b.dataset.k),t);t+=140}
+}
+function renderStatus(){
+ const n=need(),k=S.picked.length,st=$('#status');
+ if(k<n)st.innerHTML=`<p>靜心想著你的問題，從牌堆中抽出 <b>${n}</b> 張牌（已抽 ${k}）<br><span class="src">${SRC==='api'?'這副牌由 Tarot API 洗牌':'這副牌由本機洗牌'}</span></p><button class="btn" id="auto">隨機抽牌</button><button class="btn" id="shuf">重新洗牌</button>`;
+ else if(S.open.includes(false))st.innerHTML=`<p>牌已就位。點擊牌面逐張翻開，或</p><button class="btn solid" id="all">全部翻開</button><button class="btn" id="shuf">重新洗牌</button>`;
+ else st.innerHTML=`<p>全部翻開了，解讀在下方。</p><button class="btn" id="go">看解讀</button><button class="btn" id="shuf">再占一次</button>`;
+}
+function renderBoard(dealt){
+ const sp=SPREADS[S.spread],b=$('#board');
+ b.className='board'+(S.spread==='celtic'?' celtic':'');
+ b.innerHTML=sp.p.map((p,i)=>{
+  const pk=S.picked[i],area=S.spread==='celtic'?`grid-area:${i<2?'x':'p'+(i+1)}`:'';
+  const body=pk?`<button class="card${S.open[i]?' open':''}${dealt===i?' deal':''}" data-i="${i}" aria-label="第 ${i+1} 張：${p[0]}，點擊翻開"><div class="in"><div class="face back">${BACK}</div><div class="face front"><div class="art${pk.r?' rev':''}">${art(pk.id)}</div></div></div></button>`:`<div class="ph">${i+1}</div>`;
+  return `<div class="slot${S.spread==='celtic'&&i===1?' r2':''}" style="${area}"><span class="num">${i+1}</span>${body}<div class="lab"><b>${p[0]}</b>${pk&&S.open[i]?esc(C[pk.id].zh)+(pk.r?'（逆）':''):''}</div></div>`;
+ }).join('');
+}
+function flip(i){
+ if(S.open[i])return;S.open[i]=true;
+ const card=$('#board').querySelector(`.card[data-i="${i}"]`);card.classList.add('open');
+ const p=S.picked[i];card.closest('.slot').querySelector('.lab').innerHTML=`<b>${SPREADS[S.spread].p[i][0]}</b>${esc(C[p.id].zh)}${p.r?'（逆）':''}`;
+ renderStatus();renderRead();
+}
+function topicHTML(c){
+ const t=S.topic,o=[];
+ if(t!=='work')o.push(`<p class="sec"><b>感情</b>${c.love}</p>`);
+ if(t!=='love')o.push(`<p class="sec"><b>事業</b>${c.work}</p>`);
+ return o.join('');
+}
+function renderRead(){
+ const sp=SPREADS[S.spread],q=$('#q').value.trim();
+ let h=`<h2>${sp.n}的解讀</h2><p class="qline">${q?'問題：'+esc(q):'未寫下問題，以下為整體指引。'}　解讀面向：${TOPICS[S.topic]}　洗牌來源：${SRC==='api'?'Tarot API':'本機'}</p>`;
+ const rows=S.picked.map((p,i)=>{if(!S.open[i])return'';const c=C[p.id],pos=sp.p[i];
+  return `<article class="rd"><div class="th face" style="position:relative;aspect-ratio:7/12"><div class="art${p.r?' rev':''}">${art(c.id)}</div></div><div>
+  <p class="pos">${i+1}．${pos[0]}</p><h3>${c.zh}<span class="tag${p.r?' r':''}">${p.r?'逆位':'正位'}</span></h3><p class="pm">${pos[1]}</p>
+  <ul class="kw">${(p.r?c.kR:c.kU).split('、').map(k=>`<li>${k}</li>`).join('')}</ul>
+  <p>${p.r?c.rv:c.up}</p>${topicHTML(c)}<p class="adv">${c.adv}</p>${waite(c,p.r)}</div></article>`}).join('');
+ if(!rows)h+=`<div class="empty">${S.picked.length<need()?'從上方牌堆抽牌，':''}翻開牌面後，解讀會依序出現在這裡。</div>`;
+ h+=rows;
+ if(S.picked.length===need()&&!S.open.includes(false))h+=summary();
+ $('#read').innerHTML=h;
+}
+const NUMS={2:'選擇、平衡與夥伴關係',3:'成長、創造與合作',4:'穩定、結構與守成',5:'衝突、變動與挑戰',6:'和諧、過渡與互助',7:'評估、考驗與內省',8:'力量、進展與精進',9:'接近完成、收穫與獨立',10:'結束與新循環的交界'};
+function summary(){
+ const P=S.picked.map(p=>({...p,c:C[p.id]})),n=P.length,sp=SPREADS[S.spread];
+ const maj=P.filter(p=>p.c.maj).length,rev=P.filter(p=>p.r).length;
+ const cnt=SUITS.map((_,i)=>P.filter(p=>!p.c.maj&&p.c.suit===i).length);
+ const L=[];
+ if(n>=3){
+  if(maj/n>=.5)L.push(`大阿爾克那佔 ${maj}/${n} 張，比例偏高。這件事牽動的是人生較深層的課題或重要轉折，不只是日常瑣事，需要更長的時間去消化。`);
+  else if(maj===0)L.push('全部都是小阿爾克那：事情多半屬於日常層面，掌握在你自己手中，可以透過具體的行動改變結果。');
+  else L.push(`大阿爾克那 ${maj} 張、小阿爾克那 ${n-maj} 張：有一部分是大環境或時機的影響，但仍有不少空間能靠自己的選擇調整。`);
+  const mx=Math.max(...cnt);
+  if(mx>=2&&cnt.filter(x=>x===mx).length===1){const s=SUITS[cnt.indexOf(mx)];L.push(`${s.zh}（${s.el}元素）出現 ${mx} 張最多，重點落在${s.m}。`)}
+  if(n>=5){const miss=SUITS.filter((_,i)=>!cnt[i]);if(miss.length&&miss.length<4)L.push(`沒有出現${miss.map(s=>s.zh).join('、')}，${miss.map(s=>s.m.split('、')[0]).join('、')}這些面向可能被忽略，值得多留意。`)}
+  if(rev/n>=.6)L.push(`逆位牌有 ${rev} 張，偏多。能量較為受阻或向內收，事情可能卡在心態、時機或尚未處理的情緒上，先釐清內在再採取行動。`);
+  else if(S.rev&&rev===0)L.push('沒有任何逆位牌，能量流動順暢，阻力較小，是可以放心前進的訊號。');
+  const ct=P.filter(p=>!p.c.maj&&p.c.r>=10).length;if(ct>=2)L.push(`宮廷牌出現 ${ct} 張，代表有幾個人物或你自身的不同面向在這件事中扮演關鍵角色。`);
+  const ac=P.filter(p=>!p.c.maj&&p.c.r===0).length;if(ac>=2)L.push(`出現 ${ac} 張王牌，新的開端正在多個層面同時萌芽。`);
+  const nc={};P.forEach(p=>{if(!p.c.maj&&p.c.r>=1&&p.c.r<=9)nc[p.c.r+1]=(nc[p.c.r+1]||0)+1});
+  Object.entries(nc).forEach(([k,v])=>{if(v>=2)L.push(`數字 ${k} 出現 ${v} 次，強調「${NUMS[k]}」的主題。`)});
+ }
+ const last=P[n-1];
+ L.push(`${n>1?'最後一張「'+sp.p[n-1][0]+'」':'這張牌'}是${last.c.zh}（${last.r?'逆位':'正位'}），關鍵字是${(last.r?last.c.kR:last.c.kU).split('、').slice(0,3).join('、')}。給你的一句話：${last.c.adv}`);
+ const bars=n>=3?`<div class="bars">${[['大阿爾克那',maj,G],...SUITS.map((s,i)=>[s.zh+'・'+s.el,cnt[i],s.col]),['逆位',rev,'#8a2a1c']].map(([l,v,c])=>`<div class="bar"><span>${l}</span><i><span style="width:${v/n*100}%;background:${c}"></span></i><em>${v}</em></div>`).join('')}</div>`:'';
+ return `<div class="sum"><h3>整體解析</h3>${bars}<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="acts"><button class="btn solid" id="copy">複製解讀文字</button><button class="btn" id="again">再占一次</button></div>
+ <p class="note">洗牌與 Waite 原典資料來自 <a href="https://tarotapi.dev" >tarotapi.dev</a>；中文解讀為本頁內建。塔羅反映的是此刻的狀態與可能性，不是注定的結果。把它當作整理思緒的工具，最後的選擇在你手上。</p></div>`;
+}
+function plainText(){
+ const sp=SPREADS[S.spread],q=$('#q').value.trim();
+ let t=`【塔羅占卜】${sp.n}\n${q?'問題：'+q+'\n':''}\n`;
+ S.picked.forEach((p,i)=>{const c=C[p.id];t+=`${i+1}. ${sp.p[i][0]}：${c.zh}（${p.r?'逆位':'正位'}）\n${p.r?c.rv:c.up}\n`;if(S.topic!=='work')t+='感情：'+c.love+'\n';if(S.topic!=='love')t+='事業：'+c.work+'\n';t+='建議：'+c.adv+'\n\n'});
+ t+='整體解析：\n'+[...document.querySelectorAll('.sum li')].map(l=>'・'+l.textContent).join('\n');
+ return t;
+}
+
+/* ---------- library ---------- */
+let FLT='all';
+const FL={all:'全部',maj:'大阿爾克那',w:'權杖',c:'聖杯',s:'寶劍',p:'錢幣'};
+function renderLib(){
+ $('#filters').innerHTML=Object.entries(FL).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===FLT}">${v}</button>`).join('');
+ const q=$('#search').value.trim().toLowerCase();
+ const list=C.filter(c=>(FLT==='all'||(FLT==='maj'?c.maj:!c.maj&&SUITS[c.suit].k===FLT))&&(!q||(c.zh+c.en+c.kU+c.kR+(W[c.code]?W[c.code].name+W[c.code].meaning_up+W[c.code].meaning_rev:'')).toLowerCase().includes(q)));
+ $('#grid').innerHTML=list.length?list.map(c=>`<button data-c="${c.id}"><span class="face">${art(c.id)}</span><small>${c.zh}</small></button>`).join(''):'<p class="empty" style="grid-column:1/-1">找不到符合的牌。</p>';
+}
+function openCard(id){
+ const c=C[id];
+ $('#dbody').innerHTML=`<div class="dlg"><div class="th"><div class="face" style="position:relative;aspect-ratio:7/12">${art(id)}</div></div><div>
+ <h3>${c.zh}</h3><p class="en">${c.en}${c.maj?'　大阿爾克那 '+ROM[c.num]:'　'+SUITS[c.suit].zh+'・'+SUITS[c.suit].el+'元素'}</p>
+ <h4>正位</h4><ul class="kw">${c.kU.split('、').map(k=>`<li>${k}</li>`).join('')}</ul><p>${c.up}</p>
+ <h4 class="r">逆位</h4><ul class="kw">${c.kR.split('、').map(k=>`<li>${k}</li>`).join('')}</ul><p>${c.rv}</p>
+ <h4>感情</h4><p>${c.love}</p><h4>事業</h4><p>${c.work}</p><h4>建議</h4><p>${c.adv}</p>${waite(c,false)}</div></div>`;
+ const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}
+}
+
+/* ---------- routing & events ---------- */
+function route(){const lib=location.hash==='#library';$('#vR').hidden=lib;$('#vL').hidden=!lib;$('#nR').toggleAttribute('aria-current',!lib);$('#nL').toggleAttribute('aria-current',lib);if(lib){$('#nL').setAttribute('aria-current','page');renderLib()}else $('#nR').setAttribute('aria-current','page')}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.s){S.spread=t.dataset.s;save();chipsRender();newRound(true)}
+ else if(t.dataset.t){S.topic=t.dataset.t;save();chipsRender();renderRead()}
+ else if(t.dataset.k!==undefined&&t.closest('#deck'))pick(+t.dataset.k);
+ else if(t.dataset.i!==undefined&&t.classList.contains('card'))flip(+t.dataset.i);
+ else if(t.dataset.f){FLT=t.dataset.f;renderLib()}
+ else if(t.dataset.c!==undefined)openCard(+t.dataset.c);
+ else if(t.id==='auto')autoPick();
+ else if(t.id==='shuf'||t.id==='again'){newRound(true);$('.table').scrollIntoView({behavior:'smooth'})}
+ else if(t.id==='all')S.open.forEach((o,i)=>{if(!o)setTimeout(()=>flip(i),i*160)});
+ else if(t.id==='go')$('#read').scrollIntoView({behavior:'smooth'});
+ else if(t.id==='copy'){const txt=plainText();navigator.clipboard.writeText(txt).then(()=>{t.textContent='已複製'},()=>{t.textContent='無法複製，請手動選取'});setTimeout(()=>t.textContent='複製解讀文字',2000)}
+ else if(t.id==='dx')$('#dlg').close();
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()});
+$('#rev').addEventListener('change',e=>{S.rev=e.target.checked;save();if(!S.picked.length)return;newRound(true)});
+$('#q').addEventListener('input',save);$('#q').addEventListener('change',()=>{if(S.open.some(Boolean))renderRead()});
+$('#search').addEventListener('input',renderLib);
+chipsRender();route();loadAll();newRound(false);
+}
+</script>
+</body>
+</html>

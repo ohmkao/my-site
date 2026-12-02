@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>離線多檔 Excel / CSV 合併與清洗工具</title>
+  <style>
+    /* =========================================================================
+       Design Tokens & Base Reset
+       ========================================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 0.9375rem;
+    }
+
+    /* =========================================================================
+       Layout & Header
+       ========================================================================= */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-privacy {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .badge-engine-ok {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .badge-engine-missing {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* =========================================================================
+       SheetJS Missing Failsafe Banner
+       ========================================================================= */
+    .dependency-guard {
+      background: var(--danger-soft);
+      border: 2px solid var(--danger);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      color: #7f1d1d;
+      display: none;
+    }
+
+    .dependency-guard.active {
+      display: block;
+    }
+
+    .dependency-guard h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--danger);
+    }
+
+    .dependency-guard p {
+      margin: 0 0 12px;
+      font-size: 0.9375rem;
+    }
+
+    .dependency-guard ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+      font-size: 0.9375rem;
+    }
+
+    .dependency-guard li {
+      margin-bottom: 6px;
+    }
+
+    .code-snippet {
+      display: block;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .workspace-locked {
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+      filter: grayscale(0.3);
+    }
+
+    /* =========================================================================
+       Step Cards
+       ========================================================================= */
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .step-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* =========================================================================
+       Buttons & Form Controls
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+      border-color: #047857;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .btn-icon {
+      padding: 6px;
+      width: 30px;
+      height: 30px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .form-control:disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .radio-pill:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .radio-pill input {
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    /* =========================================================================
+       Step 1: Dropzone & File List
+       ========================================================================= */
+    .dropzone {
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      color: var(--accent);
+    }
+
+    .dropzone-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dropzone-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .file-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-list-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .file-table-wrap {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .file-table th,
+    .file-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    .file-table th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    .file-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .file-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .file-name-cell {
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .sheet-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .empty-state {
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      background: var(--bg-subtle);
+    }
+
+    .settings-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-box-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    /* =========================================================================
+       Step 2: Merge Modes & ETL Rules
+       ========================================================================= */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-tab {
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--bg-card);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mode-tab:hover {
+      border-color: #94a3b8;
+    }
+
+    .mode-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-tab-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-tab.active .mode-tab-title {
+      color: var(--accent);
+    }
+
+    .mode-tab-desc {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .mode-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mode-panel.active {
+      display: flex;
+    }
+
+    .join-key-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .join-key-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.2fr) minmax(200px, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    @media (max-width: 640px) {
+      .join-key-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .join-file-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      word-break: break-all;
+    }
+
+    .tag-left {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .tag-right {
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .etl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .etl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      cursor: pointer;
+    }
+
+    .etl-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .etl-item-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .etl-item-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       Step 3: Execution, Progress & Log Console
+       ========================================================================= */
+    .exec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .inline-alert {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-alert.visible {
+      display: flex;
+    }
+
+    .inline-alert.warning {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: #92400e;
+    }
+
+    .inline-alert.info {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #1e40af;
+    }
+
+    .inline-alert.danger {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-console {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      max-height: 240px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    .log-line {
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .log-time {
+      color: #64748b;
+      margin-right: 8px;
+    }
+
+    .log-info { color: #e2e8f0; }
+    .log-success { color: #34d399; }
+    .log-warn { color: #fbbf24; }
+    .log-error { color: #f87171; }
+
+    /* =========================================================================
+       Step 4: Preview & Export
+       ========================================================================= */
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-wrap {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      max-height: 300px;
+    }
+
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    .preview-table th,
+    .preview-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      text-align: left;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-table th {
+      background: var(--bg-subtle);
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+      color: var(--text-primary);
+      z-index: 2;
+    }
+
+    .preview-note {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       Header
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="16" y2="17"></line>
+            <line x1="10" y1="9" x2="8" y2="9"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">離線多檔 Excel / CSV 合併工具</h1>
+          <p class="brand-sub">純瀏覽器端資料清洗 (ETL) 與活頁簿合併引擎</p>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <span class="badge badge-privacy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          100% 本地離線運算・資料不離機
+        </span>
+        <span id="engine-status-badge" class="badge badge-engine-missing">
+          檢查引擎中...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =======================================================================
+         SheetJS Missing Failsafe Guard
+         ======================================================================= -->
+    <section id="dependency-guard" class="dependency-guard" role="alert">
+      <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        尚未載入 SheetJS (xlsx.full.min.js) 核心函式庫，操作介面已鎖定
+      </h2>
+      <p>
+        為確保 100% 離線運作且不發起任何外部網路請求，本工具採用單檔內嵌架構。請依下列步驟注入 SheetJS 函式庫後重新整理頁面：
+      </p>
+      <ol>
+        <li>下載官方發行的 <code>xlsx.full.min.js</code>（建議版本 0.18.5 或以上，可自 SheetJS 官網或 npm 套件 <code>xlsx/dist/xlsx.full.min.js</code> 取得）。</li>
+        <li>使用純文字編輯器（如 VS Code、Notepad++）開啟本檔案 <code>index.html</code>。</li>
+        <li>捲動至檔案底部，找到 <code>&lt;script id="sheetjs-lib"&gt;</code> 標籤區塊。</li>
+        <li>將 <code>xlsx.full.min.js</code> 的完整原始碼貼上並取代其中的註解 <code>/* PASTE_XLSX_MIN_JS_HERE */</code>，存檔後重新整理瀏覽器即可使用。</li>
+      </ol>
+      <code class="code-snippet">&lt;script id="sheetjs-lib"&gt;/* 在此貼上 xlsx.full.min.js 完整內容 */&lt;/script&gt;</code>
+    </section>
+
+    <!-- =======================================================================
+         Main Workspace (Locked if XLSX is missing)
+         ======================================================================= -->
+    <div id="workspace" style="display:flex; flex-direction:column; gap:20px;">
+
+      <!-- =====================================================================
+           STEP 1: File Import & Parsing Settings
+           ===================================================================== -->
+      <section class="step-card">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">1</span>
+            <h2 class="step-title">檔案上傳與讀取設定 (Extract)</h2>
+          </div>
+          <span class="form-hint">支援 .xlsx、.xls、.csv，檔案順序將影響堆疊與關聯基準</span>
+        </div>
+
+        <div class="step-body">
+          <!-- Dropzone -->
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="點擊或拖曳檔案至此處上傳">
+            <div class="dropzone-icon">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="dropzone-title">拖曳多個檔案至此處，或點擊選擇檔案</div>
+            <div class="dropzone-desc">可分批加入多個 .xlsx / .xls / .csv 檔案，所有解析均在瀏覽器本地記憶體執行</div>
+            <input id="file-input" type="file" multiple accept=".xlsx,.xls,.csv" style="display:none;" />
+          </div>
+
+          <!-- Uploaded File List -->
+          <div>
+            <div class="file-list-header" style="margin-bottom:8px;">
+              <span id="file-count-label" class="file-list-title">已上傳檔案：0 個</span>
+              <button id="btn-clear-files" type="button" class="btn btn-sm btn-danger-ghost" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                </svg>
+                全部清空
+              </button>
+            </div>
+
+            <div class="file-table-wrap">
+              <table class="file-table">
+                <thead>
+                  <tr>
+                    <th style="width:46px;">序號</th>
+                    <th>檔案名稱</th>
+                    <th style="width:110px;">檔案大小</th>
+                    <th style="width:130px;">偵測分頁數</th>
+                    <th style="width:130px;">順序與操作</th>
+                  </tr>
+                </thead>
+                <tbody id="file-list-tbody">
+                  <tr>
+                    <td colspan="5" class="empty-state">尚未匯入任何檔案，請由上方拖曳或選取檔案。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Advanced Parsing Options -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">進階讀取參數</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="csv-encoding">CSV 檔案編碼</label>
+                <select id="csv-encoding" class="form-control">
+                  <option value="auto" selected>自動偵測（優先 UTF-8，失敗轉 Big5）</option>
+                  <option value="utf-8">UTF-8</option>
+                  <option value="big5">Big5（繁體中文舊版編碼）</option>
+                </select>
+                <span class="form-hint">僅套用於 .csv 檔案，避免中文亂碼</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="header-row">標題列所在行號 (Header Row)</label>
+                <input id="header-row" type="number" min="1" step="1" value="1" class="form-control" />
+                <span class="form-hint">預設為 1；若設為 3 則自動略過前 2 列抬頭</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Sheet 讀取範圍（Excel 活頁簿）</span>
+              <div class="radio-row">
+                <label class="radio-pill">
+                  <input type="radio" name="sheet-scope" value="first" checked />
+                  僅第一個 Sheet
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="sheet-scope" value="named" />
+                  指定 Sheet 名稱
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="sheet-scope" value="all" />
+                  全部 Sheet
+                </label>
+                <input id="target-sheet-name" type="text" class="form-control" placeholder="請輸入精準 Sheet 名稱" style="min-width:210px; display:none;" />
+              </div>
+              <span class="form-hint">指定名稱採精準比對；若某檔案不含該分頁名稱，執行時將自動略過並記錄於日誌。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           STEP 2: Merge Mode & ETL Cleaning Rules
+           ===================================================================== -->
+      <section class="step-card">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">2</span>
+            <h2 class="step-title">合併模式與資料清洗規則 (Transform &amp; Merge)</h2>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Mode Selector Tabs -->
+          <div class="mode-tabs" role="tablist" aria-label="合併模式選擇">
+            <button type="button" class="mode-tab active" data-mode="append" role="tab" aria-selected="true">
+              <span class="mode-tab-title">模式 A：垂直堆疊 (Append)</span>
+              <span class="mode-tab-desc">將多檔資料列上下串接成一張總表，欄位採聯集 (Union) 自動對齊。</span>
+            </button>
+
+            <button type="button" class="mode-tab" data-mode="join" role="tab" aria-selected="false">
+              <span class="mode-tab-title">模式 B：水平關聯 (Join / VLOOKUP)</span>
+              <span class="mode-tab-desc">依據共同鍵值將多張表橫向串聯，支援 Left Join 與 Inner Join。</span>
+            </button>
+
+            <button type="button" class="mode-tab" data-mode="multisheet" role="tab" aria-selected="false">
+              <span class="mode-tab-title">模式 C：分頁彙整 (Multi-sheet)</span>
+              <span class="mode-tab-desc">將各檔案工作表彙整至同一 .xlsx 活頁簿的不同分頁，自動防呆命名。</span>
+            </button>
+          </div>
+
+          <!-- Mode A Panel: Append -->
+          <div id="panel-append" class="mode-panel active">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:0.9rem;">
+              <input id="append-source-info" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--accent);" />
+              附加來源資訊欄位（自動於最前方新增 <code>_source_file</code> 與 <code>_source_sheet</code>）
+            </label>
+            <span class="form-hint">欄位對齊採聯集策略，依首次出現順序排列，缺少的欄位將自動補上空字串。</span>
+          </div>
+
+          <!-- Mode B Panel: Join -->
+          <div id="panel-join" class="mode-panel">
+            <div id="join-min-warning" class="inline-alert warning visible">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>水平關聯模式至少需要上傳 <strong>2 個檔案</strong> 才能設定主表與關聯鍵值。</span>
+            </div>
+
+            <div id="join-config-body" style="display:none; flex-direction:column; gap:14px;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="join-left-table">主表 (Left Table)</label>
+                  <select id="join-left-table" class="form-control"></select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="join-type">關聯方式 (Join Type)</label>
+                  <select id="join-type" class="form-control">
+                    <option value="left" selected>Left Join（保留主表全部資料）</option>
+                    <option value="inner">Inner Join（僅保留皆有匹配的資料）</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">各檔案關聯鍵值欄位 (Join Key)</span>
+                <span class="form-hint">比對前會自動轉為字串並去除前後空白；若附表鍵值重複將採「取第一筆匹配」並記錄於日誌。</span>
+                <div id="join-key-list" class="join-key-grid" style="margin-top:6px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode C Panel: Multi-sheet -->
+          <div id="panel-multisheet" class="mode-panel">
+            <div class="inline-alert info visible">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>分頁彙整模式將保留各原表欄位結構，自動清除分頁名稱非法字元、截斷至 31 字元以內並加上流水號去重。此模式僅支援匯出 .xlsx。</span>
+            </div>
+          </div>
+
+          <!-- ETL Cleaning Rules -->
+          <div class="settings-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h3 class="settings-box-title">資料清洗與治理管線 (ETL Rules)</h3>
+              <span id="etl-multisheet-note" class="form-hint" style="display:none;">分頁彙整模式僅套用基本結構清理，不改動原表欄位結構</span>
+            </div>
+
+            <div class="etl-grid">
+              <label class="etl-item">
+                <input id="etl-drop-empty" type="checkbox" checked />
+                <span>
+                  <span class="etl-item-title">剔除全空白列</span>
+                  <span class="etl-item-desc">移除整列所有儲存格去除空白後皆為空的資料列。</span>
+                </span>
+              </label>
+
+              <label class="etl-item">
+                <input id="etl-trim-invisible" type="checkbox" checked />
+                <span>
+                  <span class="etl-item-title">清除空白與隱藏字元</span>
+                  <span class="etl-item-desc">去除前後空白、零寬字元 (ZWSP/BOM)，並將不斷行空白轉為一般空白。</span>
+                </span>
+              </label>
+
+              <label class="etl-item">
+                <input id="etl-normalize-date" type="checkbox" checked />
+                <span>
+                  <span class="etl-item-title">Excel 日期標準化 (YYYY-MM-DD)</span>
+                  <span class="etl-item-desc">精準解析日期儲存格與序列值，杜絕時區偏移造成日期差一天。</span>
+                </span>
+              </label>
+
+              <label class="etl-item">
+                <input id="etl-leading-zeros" type="checkbox" checked />
+                <span>
+                  <span class="etl-item-title">強制保留前導零 (Leading Zeros)</span>
+                  <span class="etl-item-desc">保護訂單編號、統編、郵遞區號等不被轉型為數字或科學記號。</span>
+                </span>
+              </label>
+
+              <label class="etl-item">
+                <input id="etl-blank-header" type="checkbox" checked />
+                <span>
+                  <span class="etl-item-title">空白標題防呆命名</span>
+                  <span class="etl-item-desc">標題列空白自動補上「未命名欄位_1」、「未命名欄位_2」避免遺失。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           STEP 3: Execute & Observability Log
+           ===================================================================== -->
+      <section class="step-card">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">3</span>
+            <h2 class="step-title">執行合併與日誌摘要 (Execute &amp; Log)</h2>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <div class="exec-bar">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <button id="btn-execute" type="button" class="btn btn-primary" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                開始執行合併
+              </button>
+              <span id="exec-hint" class="form-hint">請先於步驟 1 上傳檔案</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="progress-status">待命中</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <!-- Summary Stats -->
+          <div id="stats-grid" class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">成功處理檔案</div>
+              <div id="stat-files-ok" class="stat-value">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">略過 / 失敗檔案</div>
+              <div id="stat-files-skip" class="stat-value">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">總讀取資料列</div>
+              <div id="stat-rows-read" class="stat-value">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">剔除全空白列</div>
+              <div id="stat-rows-empty" class="stat-value">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">最終輸出列數</div>
+              <div id="stat-rows-out" class="stat-value">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" id="stat-cols-label">最終輸出欄位數</div>
+              <div id="stat-cols-out" class="stat-value">-</div>
+            </div>
+          </div>
+
+          <!-- Join-specific Stats -->
+          <div id="join-stats-grid" class="stats-grid" style="display:none;">
+            <div class="stat-card">
+              <div class="stat-label">Join 匹配成功筆數</div>
+              <div id="stat-join-matched" class="stat-value" style="color:var(--success);">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Join 未匹配筆數</div>
+              <div id="stat-join-unmatched" class="stat-value" style="color:var(--warning);">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">略過附表重複鍵值</div>
+              <div id="stat-join-dups" class="stat-value" style="color:var(--danger);">-</div>
+            </div>
+          </div>
+
+          <!-- Log Console -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="form-label">執行日誌 (Execution Log)</span>
+              <button id="btn-clear-log" type="button" class="btn btn-sm">清除日誌</button>
+            </div>
+            <div id="log-console" class="log-console" aria-live="polite">
+              <p class="log-line log-info"><span class="log-time">[系統]</span>準備就緒，等待上傳檔案與執行任務。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           STEP 4: Preview & Export
+           ===================================================================== -->
+      <section class="step-card">
+        <div class="step-header">
+          <div class="step-title-group">
+            <span class="step-num">4</span>
+            <h2 class="step-title">結果預覽與下載 (Load &amp; Export)</h2>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <div class="export-actions">
+            <button id="btn-export-xlsx" type="button" class="btn btn-success" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              匯出 .xlsx 活頁簿
+            </button>
+
+            <button id="btn-export-csv" type="button" class="btn btn-primary" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              匯出 .csv（UTF-8 BOM）
+            </button>
+
+            <span id="csv-disabled-hint" class="inline-alert warning" style="padding:6px 12px;">
+              多頁籤模式僅支援匯出 .xlsx
+            </span>
+          </div>
+
+          <div id="preview-container" style="display:none; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span id="preview-title" class="form-label">結果預覽（前 10 筆資料）</span>
+              <span id="preview-meta" class="preview-note"></span>
+            </div>
+            <div class="preview-wrap">
+              <table id="preview-table" class="preview-table"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       SheetJS Reserved Injection Block
+       ========================================================================= -->
+  <script id="sheetjs-lib">/* PASTE_XLSX_MIN_JS_HERE */</script>
+
+  <!-- =========================================================================
+       Application Modules (Zero Global Pollution IIFE)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         Utility Helpers
+         ======================================================================= */
+      const Utils = {
+        /**
+         * Yield execution back to the browser event loop to prevent UI freeze.
+         */
+        yieldToMain() {
+          return new Promise((resolve) => setTimeout(resolve, 0));
+        },
+
+        /**
+         * Format byte count into human-readable file size.
+         */
+        formatBytes(bytes) {
+          if (bytes === 0) return '0 B';
+          const units = ['B', 'KB', 'MB', 'GB'];
+          const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+          const value = bytes / Math.pow(1024, idx);
+          return `${value.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
+        },
+
+        /**
+         * Strip file extension from filename.
+         */
+        getBaseName(filename) {
+          const lastDot = filename.lastIndexOf('.');
+          return lastDot > 0 ? filename.slice(0, lastDot) : filename;
+        },
+
+        /**
+         * Get lowercase file extension without dot.
+         */
+        getExtension(filename) {
+          const lastDot = filename.lastIndexOf('.');
+          return lastDot > 0 ? filename.slice(lastDot + 1).toLowerCase() : '';
+        },
+
+        /**
+         * Generate timestamp string YYYYMMDD_HHMMSS for export filenames.
+         */
+        getTimestamp() {
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          return (
+            `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_` +
+            `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
+          );
+        },
+
+        /**
+         * Format current local time as HH:MM:SS for log entries.
+         */
+        getClockTime() {
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        },
+
+        /**
+         * Escape HTML special characters for safe text rendering.
+         */
+        escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+      };
+
+      /* =======================================================================
+         Module 1: Logger
+         ======================================================================= */
+      const Logger = (() => {
+        let consoleEl = null;
+
+        function init(element) {
+          consoleEl = element;
+        }
+
+        function clear() {
+          if (!consoleEl) return;
+          consoleEl.innerHTML = '';
+        }
+
+        function log(message, level = 'info') {
+          if (!consoleEl) return;
+          const p = document.createElement('p');
+          p.className = `log-line log-${level}`;
+          p.innerHTML = `<span class="log-time">[${Utils.getClockTime()}]</span>${Utils.escapeHtml(message)}`;
+          consoleEl.appendChild(p);
+          consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        return { init, clear, log };
+      })();
+
+      /* =======================================================================
+         Module 2: ETL Cleaner
+         ======================================================================= */
+      const ETLCleaner = (() => {
+        const ZERO_WIDTH_REGEX = /[\u200B-\u200D\uFEFF]/g;
+        const NBSP_REGEX = /\u00A0/g;
+
+        /**
+         * Clean invisible characters and whitespace from a string value.
+         */
+        function cleanString(value) {
+          if (value === null || value === undefined) return '';
+          return String(value)
+            .replace(ZERO_WIDTH_REGEX, '')
+            .replace(NBSP_REGEX, ' ')
+            .trim();
+        }
+
+        /**
+         * Convert an Excel serial date number or Date object to YYYY-MM-DD
+         * strictly without local timezone drift.
+         */
+        function formatExcelDate(value, isDateObject = false) {
+          const pad = (n, len = 2) => String(n).padStart(len, '0');
+
+          if (isDateObject && value instanceof Date && !isNaN(value.getTime())) {
+            return `${pad(value.getUTCFullYear(), 4)}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())}`;
+          }
+
+          if (typeof value === 'number' && isFinite(value)) {
+            // Prefer SheetJS built-in SSF date parser (timezone-agnostic)
+            if (typeof XLSX !== 'undefined' && XLSX.SSF && typeof XLSX.SSF.parse_date_code === 'function') {
+              const parsed = XLSX.SSF.parse_date_code(value);
+              if (parsed && parsed.y && parsed.m && parsed.d) {
+                return `${pad(parsed.y, 4)}-${pad(parsed.m)}-${pad(parsed.d)}`;
+              }
+            }
+            // Mathematical fallback using UTC epoch (Excel 1900 system with leap-year bug offset)
+            const excelEpochUtc = Date.UTC(1899, 11, 30);
+            const dt = new Date(excelEpochUtc + Math.round(value) * 86400000);
+            return `${pad(dt.getUTCFullYear(), 4)}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+          }
+
+          return String(value ?? '');
+        }
+
+        /**
+         * Determine whether an Excel cell number format string represents a date.
+         */
+        function isExcelDateFormat(fmt) {
+          if (!fmt || typeof fmt !== 'string') return false;
+          if (typeof XLSX !== 'undefined' && XLSX.SSF && typeof XLSX.SSF.is_date === 'function') {
+            try {
+              if (XLSX.SSF.is_date(fmt)) return true;
+            } catch (_) {
+              // Fallback to regex inspection
+            }
+          }
+          // Strip quoted literals and bracketed metadata like [Red], [$-404]
+          const stripped = fmt.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').toLowerCase();
+          // Exclude pure time durations or numeric formats without y/d tokens
+          return /(?:y{2,4}|d{1,2})/.test(stripped) && /[ymd]/.test(stripped);
+        }
+
+        /**
+         * Extract a cell value from a SheetJS cell object, honoring date
+         * standardization and leading-zero preservation rules.
+         */
+        function extractCellValue(cell, rules) {
+          if (!cell || cell.v === undefined || cell.v === null) return '';
+
+          // 1. Native Date cell (t === 'd')
+          if (cell.t === 'd') {
+            return rules.normalizeDate
+              ? formatExcelDate(cell.v, true)
+              : (cell.w !== undefined ? String(cell.w) : String(cell.v));
+          }
+
+          // 2. Numeric cell (t === 'n')
+          if (cell.t === 'n') {
+            // Check if this numeric cell is an Excel date serial value
+            if (rules.normalizeDate && isExcelDateFormat(cell.z)) {
+              return formatExcelDate(cell.v, false);
+            }
+
+            // Preserve leading zeros if cell has a zero-padded integer format (e.g. "00000")
+            if (rules.preserveLeadingZeros && typeof cell.z === 'string' && /^0+$/.test(cell.z.trim())) {
+              if (typeof cell.w === 'string' && cell.w.trim() !== '') {
+                return cell.w;
+              }
+              return String(Math.round(cell.v)).padStart(cell.z.trim().length, '0');
+            }
+
+            return String(cell.v);
+          }
+
+          // 3. Boolean cell
+          if (cell.t === 'b') {
+            return cell.v ? 'TRUE' : 'FALSE';
+          }
+
+          // 4. Error cell
+          if (cell.t === 'e') {
+            return cell.w || '';
+          }
+
+          // 5. String cell (t === 's') - leading zeros naturally preserved
+          return String(cell.v);
+        }
+
+        /**
+         * Check whether a row consists solely of empty/whitespace cells.
+         */
+        function isRowEmpty(row) {
+          if (!Array.isArray(row) || row.length === 0) return true;
+          for (let i = 0; i < row.length; i++) {
+            const val = row[i];
+            if (val !== null && val !== undefined && cleanString(val) !== '') {
+              return false;
+            }
+          }
+          return true;
+        }
+
+        /**
+         * Clean a 2D matrix (header + data rows) according to active ETL rules.
+         * Returns { headers, rows, totalReadRows, removedEmptyRows }.
+         */
+        function cleanTableMatrix(matrix, headerRowNum, rules, preserveRawStructure = false) {
+          const headerIdx = Math.max(0, (parseInt(headerRowNum, 10) || 1) - 1);
+
+          if (!Array.isArray(matrix) || matrix.length <= headerIdx) {
+            return {
+              headers: [],
+              rows: [],
+              totalReadRows: 0,
+              removedEmptyRows: 0
+            };
+          }
+
+          // Determine maximum column width across header and data
+          let maxCols = 0;
+          for (let r = headerIdx; r < matrix.length; r++) {
+            if (Array.isArray(matrix[r]) && matrix[r].length > maxCols) {
+              maxCols = matrix[r].length;
+            }
+          }
+
+          const rawHeaderRow = matrix[headerIdx] || [];
+          const headers = [];
+          let unnamedCounter = 0;
+          const headerSeenCount = new Map();
+
+          for (let c = 0; c < maxCols; c++) {
+            let h = rawHeaderRow[c] !== undefined && rawHeaderRow[c] !== null ? String(rawHeaderRow[c]) : '';
+            if (rules.trimInvisible) {
+              h = cleanString(h);
+            }
+
+            if (!preserveRawStructure) {
+              if (h === '' && rules.blankHeaderFallback) {
+                unnamedCounter += 1;
+                h = `未命名欄位_${unnamedCounter}`;
+              }
+
+              // Prevent duplicate header collisions within the same sheet
+              if (h !== '') {
+                const count = headerSeenCount.get(h) || 0;
+                headerSeenCount.set(h, count + 1);
+                if (count > 0) {
+                  h = `${h}_${count + 1}`;
+                }
+              }
+            }
+
+            headers.push(h);
+          }
+
+          const cleanedRows = [];
+          let totalReadRows = 0;
+          let removedEmptyRows = 0;
+
+          for (let r = headerIdx + 1; r < matrix.length; r++) {
+            totalReadRows += 1;
+            const srcRow = Array.isArray(matrix[r]) ? matrix[r] : [];
+
+            if (rules.dropEmptyRows && isRowEmpty(srcRow)) {
+              removedEmptyRows += 1;
+              continue;
+            }
+
+            const outRow = new Array(maxCols);
+            for (let c = 0; c < maxCols; c++) {
+              let val = srcRow[c] !== undefined && srcRow[c] !== null ? String(srcRow[c]) : '';
+              if (rules.trimInvisible) {
+                val = cleanString(val);
+              }
+              outRow[c] = val;
+            }
+            cleanedRows.push(outRow);
+          }
+
+          return {
+            headers,
+            rows: cleanedRows,
+            totalReadRows,
+            removedEmptyRows
+          };
+        }
+
+        return {
+          cleanString,
+          formatExcelDate,
+          extractCellValue,
+          isRowEmpty,
+          cleanTableMatrix
+        };
+      })();
+
+      /* =======================================================================
+         Module 3: File Parser (Extract)
+         ======================================================================= */
+      const FileParser = (() => {
+        /**
+         * Decode CSV ArrayBuffer using specified encoding or UTF-8 -> Big5 auto-fallback.
+         */
+        function decodeCsvBuffer(buffer, encodingMode) {
+          if (encodingMode === 'utf-8') {
+            return { text: new TextDecoder('utf-8').decode(buffer), detectedEncoding: 'UTF-8' };
+          }
+          if (encodingMode === 'big5') {
+            return { text: new TextDecoder('big5').decode(buffer), detectedEncoding: 'Big5' };
+          }
+          // Auto-detect: try strict UTF-8 first, fallback to Big5 on TypeError
+          try {
+            const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+            return { text, detectedEncoding: 'UTF-8 (自動偵測)' };
+          } catch (err) {
+            if (err instanceof TypeError) {
+              const text = new TextDecoder('big5').decode(buffer);
+              return { text, detectedEncoding: 'Big5 (自動降級)' };
+            }
+            throw err;
+          }
+        }
+
+        /**
+         * Pure RFC 4180 compliant CSV parser.
+         * Keeps every cell as a string so leading zeros are 100% preserved.
+         */
+        function parseCsvText(text) {
+          // Strip leading UTF-8 BOM if present
+          let input = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+          const rows = [];
+          let currentRow = [];
+          let currentField = '';
+          let inQuotes = false;
+
+          for (let i = 0; i < input.length; i++) {
+            const ch = input[i];
+
+            if (inQuotes) {
+              if (ch === '"') {
+                if (i + 1 < input.length && input[i + 1] === '"') {
+                  currentField += '"';
+                  i += 1; // Skip escaped quote
+                } else {
+                  inQuotes = false;
+                }
+              } else {
+                currentField += ch;
+              }
+            } else {
+              if (ch === '"') {
+                inQuotes = true;
+              } else if (ch === ',') {
+                currentRow.push(currentField);
+                currentField = '';
+              } else if (ch === '\r') {
+                if (i + 1 < input.length && input[i + 1] === '\n') {
+                  i += 1; // Consume LF of CRLF
+                }
+                currentRow.push(currentField);
+                rows.push(currentRow);
+                currentRow = [];
+                currentField = '';
+              } else if (ch === '\n') {
+                currentRow.push(currentField);
+                rows.push(currentRow);
+                currentRow = [];
+                currentField = '';
+              } else {
+                currentField += ch;
+              }
+            }
+          }
+
+          // Push final field/row if non-empty or mid-row
+          if (currentField.length > 0 || currentRow.length > 0) {
+            currentRow.push(currentField);
+            rows.push(currentRow);
+          }
+
+          return rows;
+        }
+
+        /**
+         * Convert a SheetJS worksheet into a 2D array of strings while applying
+         * date normalization and leading-zero preservation.
+         */
+        function sheetToMatrix(worksheet, rules) {
+          if (!worksheet || !worksheet['!ref']) return [];
+          const range = XLSX.utils.decode_range(worksheet['!ref']);
+          const rowCount = range.e.r - range.s.r + 1;
+          const colCount = range.e.c - range.s.c + 1;
+          const matrix = new Array(rowCount);
+
+          for (let r = range.s.r; r <= range.e.r; r++) {
+            const rowArr = new Array(colCount);
+            for (let c = range.s.c; c <= range.e.c; c++) {
+              const addr = XLSX.utils.encode_cell({ r, c });
+              const cell = worksheet[addr];
+              rowArr[c - range.s.c] = ETLCleaner.extractCellValue(cell, rules);
+            }
+            matrix[r - range.s.r] = rowArr;
+          }
+
+          return matrix;
+        }
+
+        /**
+         * Inspect a newly uploaded File object to extract its sheet names and metadata.
+         */
+        async function inspectFile(file, encodingMode) {
+          const ext = Utils.getExtension(file.name);
+          const buffer = await file.arrayBuffer();
+
+          if (ext === 'csv') {
+            return {
+              buffer,
+              ext,
+              sheetNames: ['CSV'],
+              sheetCount: 1
+            };
+          }
+
+          if (ext === 'xlsx' || ext === 'xls') {
+            const wb = XLSX.read(buffer, {
+              type: 'array',
+              bookSheets: true
+            });
+            const sheetNames = Array.isArray(wb.SheetNames) ? wb.SheetNames : [];
+            return {
+              buffer,
+              ext,
+              sheetNames,
+              sheetCount: sheetNames.length
+            };
+          }
+
+          throw new Error(`不支援的檔案格式 (.${ext || '未知'})`);
+        }
+
+        /**
+         * Parse target sheets from a cached file entry according to reading options and ETL rules.
+         * Returns { sheets: Array<{ sheetName, headers, rows, totalReadRows, removedEmptyRows }>, skippedReason, detectedEncoding }.
+         */
+        function parseFileEntry(fileEntry, options, rules, preserveRawStructure = false) {
+          const { ext, buffer } = fileEntry;
+
+          if (ext === 'csv') {
+            const { text, detectedEncoding } = decodeCsvBuffer(buffer, options.csvEncoding);
+            const matrix = parseCsvText(text);
+            const cleaned = ETLCleaner.cleanTableMatrix(matrix, options.headerRow, rules, preserveRawStructure);
+            return {
+              sheets: [{
+                sheetName: 'CSV',
+                ...cleaned
+              }],
+              skippedReason: null,
+              detectedEncoding
+            };
+          }
+
+          // Parse Excel workbook with cellNF preserved so date & leading-zero formats are detectable
+          const workbook = XLSX.read(buffer, {
+            type: 'array',
+            cellDates: false,
+            cellNF: true,
+            cellText: true
+          });
+
+          const allNames = workbook.SheetNames || [];
+          if (allNames.length === 0) {
+            return { sheets: [], skippedReason: '活頁簿內無任何工作表', detectedEncoding: null };
+          }
+
+          let targetNames = [];
+          if (options.sheetScope === 'first') {
+            targetNames = [allNames[0]];
+          } else if (options.sheetScope === 'all') {
+            targetNames = allNames.slice();
+          } else if (options.sheetScope === 'named') {
+            const target = options.targetSheetName;
+            if (!target) {
+              return { sheets: [], skippedReason: '尚未輸入指定 Sheet 名稱', detectedEncoding: null };
+            }
+            if (allNames.includes(target)) {
+              targetNames = [target];
+            } else {
+              return {
+                sheets: [],
+                skippedReason: `找不到指定工作表「${target}」（檔案現有：${allNames.join(', ')}）`,
+                detectedEncoding: null
+              };
+            }
+          }
+
+          const parsedSheets = [];
+          for (const sheetName of targetNames) {
+            const ws = workbook.Sheets[sheetName];
+            const matrix = sheetToMatrix(ws, rules);
+            const cleaned = ETLCleaner.cleanTableMatrix(matrix, options.headerRow, rules, preserveRawStructure);
+            parsedSheets.push({
+              sheetName,
+              ...cleaned
+            });
+          }
+
+          return {
+            sheets: parsedSheets,
+            skippedReason: null,
+            detectedEncoding: null
+          };
+        }
+
+        /**
+         * Quickly extract header list for a file entry (used for Join Key dropdowns).
+         */
+        function extractHeadersPreview(fileEntry, options, rules) {
+          try {
+            const result = parseFileEntry(fileEntry, options, rules, false);
+            if (result.sheets.length === 0) return [];
+            // Union headers across selected sheets for this file
+            const seen = new Set();
+            const unionHeaders = [];
+            for (const s of result.sheets) {
+              for (const h of s.headers) {
+                if (!seen.has(h)) {
+                  seen.add(h);
+                  unionHeaders.push(h);
+                }
+              }
+            }
+            return unionHeaders;
+          } catch (_) {
+            return [];
+          }
+        }
+
+        return {
+          inspectFile,
+          parseFileEntry,
+          extractHeadersPreview
+        };
+      })();
+
+      /* =======================================================================
+         Module 4: Merge Engine
+         ======================================================================= */
+      const MergeEngine = (() => {
+        /**
+         * Sanitize and deduplicate Excel worksheet names (<= 31 chars, no \ / ? * [ ] :).
+         */
+        function buildSafeSheetName(rawName, usedNames) {
+          const ILLEGAL_CHARS = /[\\/?*[\]:]/g;
+          let base = String(rawName || 'Sheet').replace(ILLEGAL_CHARS, '_').trim();
+          if (!base) base = 'Sheet';
+          base = base.slice(0, 31);
+
+          let candidate = base;
+          let counter = 1;
+          while (usedNames.has(candidate.toLowerCase())) {
+            const suffix = `_${counter}`;
+            candidate = base.slice(0, Math.max(1, 31 - suffix.length)) + suffix;
+            counter += 1;
+          }
+          usedNames.add(candidate.toLowerCase());
+          return candidate;
+        }
+
+        /**
+         * Mode A: Vertical Stack (Append) with Union header alignment.
+         */
+        async function executeAppend(fileEntries, options, rules, onProgress) {
+          const includeSource = options.appendIncludeSource;
+          const unionHeaders = [];
+          const headerSet = new Set();
+
+          if (includeSource) {
+            unionHeaders.push('_source_file', '_source_sheet');
+            headerSet.add('_source_file');
+            headerSet.add('_source_sheet');
+          }
+
+          const parsedBlocks = [];
+          const stats = {
+            filesSuccess: 0,
+            filesSkipped: 0,
+            totalRowsRead: 0,
+            removedEmptyRows: 0,
+            outputRows: 0,
+            outputCols: 0
+          };
+
+          for (let i = 0; i < fileEntries.length; i++) {
+            const entry = fileEntries[i];
+            onProgress(Math.round(((i + 0.3) / fileEntries.length) * 65), `正在解析檔案 (${i + 1}/${fileEntries.length})：${entry.name}`);
+            await Utils.yieldToMain();
+
+            try {
+              const res = FileParser.parseFileEntry(entry, options, rules, false);
+              if (res.skippedReason) {
+                stats.filesSkipped += 1;
+                Logger.log(`略過檔案「${entry.name}」：${res.skippedReason}`, 'warn');
+                continue;
+              }
+              if (res.detectedEncoding) {
+                Logger.log(`檔案「${entry.name}」CSV 編碼：${res.detectedEncoding}`, 'info');
+              }
+
+              let fileRowCount = 0;
+              for (const sheet of res.sheets) {
+                stats.totalRowsRead += sheet.totalReadRows;
+                stats.removedEmptyRows += sheet.removedEmptyRows;
+                fileRowCount += sheet.rows.length;
+
+                for (const h of sheet.headers) {
+                  if (!headerSet.has(h)) {
+                    headerSet.add(h);
+                    unionHeaders.push(h);
+                  }
+                }
+
+                parsedBlocks.push({
+                  fileName: entry.name,
+                  sheetName: sheet.sheetName,
+                  headers: sheet.headers,
+                  rows: sheet.rows
+                });
+              }
+
+              stats.filesSuccess += 1;
+              Logger.log(`成功讀取「${entry.name}」（${res.sheets.length} 個分頁，有效資料 ${fileRowCount} 列）`, 'success');
+            } catch (err) {
+              stats.filesSkipped += 1;
+              Logger.log(`解析失敗「${entry.name}」：${err.message}`, 'error');
+            }
+          }
+
+          onProgress(75, '正在對齊欄位並垂直堆疊資料...');
+          await Utils.yieldToMain();
+
+          const headerIndexMap = new Map();
+          unionHeaders.forEach((h, idx) => headerIndexMap.set(h, idx));
+          const colCount = unionHeaders.length;
+          const mergedRows = [];
+
+          for (let b = 0; b < parsedBlocks.length; b++) {
+            const block = parsedBlocks[b];
+            const colMapping = block.headers.map((h) => headerIndexMap.get(h));
+
+            for (let r = 0; r < block.rows.length; r++) {
+              const src = block.rows[r];
+              const dest = new Array(colCount).fill('');
+
+              if (includeSource) {
+                dest[0] = block.fileName;
+                dest[1] = block.sheetName;
+              }
+
+              for (let c = 0; c < src.length; c++) {
+                const targetIdx = colMapping[c];
+                if (targetIdx !== undefined) {
+                  dest[targetIdx] = src[c];
+                }
+              }
+              mergedRows.push(dest);
+            }
+
+            if (b % 5 === 0) {
+              onProgress(75 + Math.round(((b + 1) / Math.max(1, parsedBlocks.length)) * 20), '正在整合資料列...');
+              await Utils.yieldToMain();
+            }
+          }
+
+          stats.outputRows = mergedRows.length;
+          stats.outputCols = unionHeaders.length;
+          onProgress(100, '垂直堆疊合併完成');
+
+          return {
+            mode: 'append',
+            sheets: [{
+              name: 'Merged_Data',
+              headers: unionHeaders,
+              rows: mergedRows
+            }],
+            stats
+          };
+        }
+
+        /**
+         * Stack multiple parsed sheets from a single file into one table (used for Join).
+         */
+        function combineFileSheets(sheets) {
+          const unionHeaders = [];
+          const headerSet = new Set();
+          for (const s of sheets) {
+            for (const h of s.headers) {
+              if (!headerSet.has(h)) {
+                headerSet.add(h);
+                unionHeaders.push(h);
+              }
+            }
+          }
+          const idxMap = new Map();
+          unionHeaders.forEach((h, i) => idxMap.set(h, i));
+
+          const combinedRows = [];
+          for (const s of sheets) {
+            const mapCols = s.headers.map((h) => idxMap.get(h));
+            for (const row of s.rows) {
+              const out = new Array(unionHeaders.length).fill('');
+              for (let c = 0; c < row.length; c++) {
+                const ti = mapCols[c];
+                if (ti !== undefined) out[ti] = row[c];
+              }
+              combinedRows.push(out);
+            }
+          }
+
+          return { headers: unionHeaders, rows: combinedRows };
+        }
+
+        /**
+         * Mode B: Horizontal Join (Left Join / Inner Join).
+         */
+        async function executeJoin(fileEntries, options, rules, onProgress) {
+          const stats = {
+            filesSuccess: 0,
+            filesSkipped: 0,
+            totalRowsRead: 0,
+            removedEmptyRows: 0,
+            outputRows: 0,
+            outputCols: 0,
+            joinMatched: 0,
+            joinUnmatched: 0,
+            joinDuplicatesSkipped: 0
+          };
+
+          const leftEntry = fileEntries.find((f) => f.id === options.joinLeftFileId) || fileEntries[0];
+          const rightEntries = fileEntries.filter((f) => f.id !== leftEntry.id);
+          const orderedEntries = [leftEntry, ...rightEntries];
+
+          const parsedTables = [];
+
+          for (let i = 0; i < orderedEntries.length; i++) {
+            const entry = orderedEntries[i];
+            onProgress(Math.round(((i + 0.3) / orderedEntries.length) * 60), `正在解析資料表 (${i + 1}/${orderedEntries.length})：${entry.name}`);
+            await Utils.yieldToMain();
+
+            try {
+              const res = FileParser.parseFileEntry(entry, options, rules, false);
+              if (res.skippedReason) {
+                stats.filesSkipped += 1;
+                Logger.log(`略過檔案「${entry.name}」：${res.skippedReason}`, 'warn');
+                if (entry.id === leftEntry.id) {
+                  throw new Error(`主表「${entry.name}」無法讀取：${res.skippedReason}`);
+                }
+                continue;
+              }
+              if (res.detectedEncoding) {
+                Logger.log(`檔案「${entry.name}」CSV 編碼：${res.detectedEncoding}`, 'info');
+              }
+
+              for (const s of res.sheets) {
+                stats.totalRowsRead += s.totalReadRows;
+                stats.removedEmptyRows += s.removedEmptyRows;
+              }
+
+              const combined = combineFileSheets(res.sheets);
+              const keyName = options.joinKeys[entry.id];
+              const keyIdx = combined.headers.indexOf(keyName);
+
+              if (keyIdx === -1) {
+                const msg = `檔案「${entry.name}」找不到指定的關聯鍵值欄位「${keyName || '(未選擇)'}」`;
+                if (entry.id === leftEntry.id) {
+                  throw new Error(`主表錯誤：${msg}`);
+                }
+                stats.filesSkipped += 1;
+                Logger.log(`略過附表「${entry.name}」：${msg}`, 'warn');
+                continue;
+              }
+
+              stats.filesSuccess += 1;
+              parsedTables.push({
+                entry,
+                isLeft: entry.id === leftEntry.id,
+                headers: combined.headers,
+                rows: combined.rows,
+                keyName,
+                keyIdx
+              });
+
+              Logger.log(`成功讀取${entry.id === leftEntry.id ? '主表' : '附表'}「${entry.name}」（鍵值：${keyName}，資料 ${combined.rows.length} 列）`, 'success');
+            } catch (err) {
+              if (entry.id === leftEntry.id) {
+                throw err;
+              }
+              stats.filesSkipped += 1;
+              Logger.log(`解析附表失敗「${entry.name}」：${err.message}`, 'error');
+            }
+          }
+
+          if (parsedTables.length < 2) {
+            throw new Error('成功解析的資料表不足 2 張，無法執行水平關聯 (Join)。');
+          }
+
+          onProgress(70, '正在建立附表鍵值索引與欄位對照...');
+          await Utils.yieldToMain();
+
+          const leftTable = parsedTables[0];
+          const rightTables = parsedTables.slice(1);
+
+          // Build final headers and deduplicate colliding non-key column names
+          const finalHeaders = leftTable.headers.slice();
+          const usedHeaderSet = new Set(finalHeaders);
+
+          const rightMeta = rightTables.map((rt) => {
+            const baseSuffix = Utils.getBaseName(rt.entry.name);
+            const nonKeyIndices = [];
+            const mappedHeaderNames = [];
+
+            for (let c = 0; c < rt.headers.length; c++) {
+              if (c === rt.keyIdx) continue; // Do not duplicate join key column
+              nonKeyIndices.push(c);
+
+              let colName = rt.headers[c];
+              if (usedHeaderSet.has(colName)) {
+                let candidate = `${colName}_${baseSuffix}`;
+                let dupIdx = 2;
+                while (usedHeaderSet.has(candidate)) {
+                  candidate = `${colName}_${baseSuffix}_${dupIdx}`;
+                  dupIdx += 1;
+                }
+                colName = candidate;
+              }
+              usedHeaderSet.add(colName);
+              finalHeaders.push(colName);
+              mappedHeaderNames.push(colName);
+            }
+
+            // Build lookup Map (First-match-wins strategy to prevent Cartesian explosion)
+            const lookup = new Map();
+            let dupCount = 0;
+            let emptyKeyCount = 0;
+
+            for (let r = 0; r < rt.rows.length; r++) {
+              const row = rt.rows[r];
+              const normKey = ETLCleaner.cleanString(row[rt.keyIdx]);
+              if (normKey === '') {
+                emptyKeyCount += 1;
+                continue;
+              }
+              if (lookup.has(normKey)) {
+                dupCount += 1;
+                continue;
+              }
+              lookup.set(normKey, row);
+            }
+
+            if (dupCount > 0) {
+              stats.joinDuplicatesSkipped += dupCount;
+              Logger.log(`附表「${rt.entry.name}」偵測到 ${dupCount} 筆重複鍵值，已採「取第一筆匹配」策略並略過重複列。`, 'warn');
+            }
+            if (emptyKeyCount > 0) {
+              Logger.log(`附表「${rt.entry.name}」有 ${emptyKeyCount} 筆空白鍵值列，已排除於關聯索引外。`, 'info');
+            }
+
+            return {
+              table: rt,
+              nonKeyIndices,
+              lookup
+            };
+          });
+
+          onProgress(85, `正在執行 ${options.joinType === 'inner' ? 'Inner Join' : 'Left Join'} 關聯運算...`);
+          await Utils.yieldToMain();
+
+          const mergedRows = [];
+          const isInner = options.joinType === 'inner';
+
+          for (let r = 0; r < leftTable.rows.length; r++) {
+            const leftRow = leftTable.rows[r];
+            const leftKey = ETLCleaner.cleanString(leftRow[leftTable.keyIdx]);
+
+            let allMatched = true;
+            let anyMatched = false;
+            const matchedRightRows = new Array(rightMeta.length);
+
+            for (let m = 0; m < rightMeta.length; m++) {
+              const hit = leftKey !== '' ? rightMeta[m].lookup.get(leftKey) : undefined;
+              if (hit) {
+                anyMatched = true;
+                matchedRightRows[m] = hit;
+              } else {
+                allMatched = false;
+                matchedRightRows[m] = null;
+              }
+            }
+
+            if (isInner) {
+              if (!allMatched) {
+                stats.joinUnmatched += 1;
+                continue;
+              }
+              stats.joinMatched += 1;
+            } else {
+              if (anyMatched) {
+                stats.joinMatched += 1;
+              } else {
+                stats.joinUnmatched += 1;
+              }
+            }
+
+            const outRow = leftRow.slice();
+            for (let m = 0; m < rightMeta.length; m++) {
+              const hit = matchedRightRows[m];
+              const indices = rightMeta[m].nonKeyIndices;
+              if (hit) {
+                for (let k = 0; k < indices.length; k++) {
+                  outRow.push(hit[indices[k]] ?? '');
+                }
+              } else {
+                for (let k = 0; k < indices.length; k++) {
+                  outRow.push('');
+                }
+              }
+            }
+            mergedRows.push(outRow);
+
+            if (r % 2000 === 0 && r > 0) {
+              await Utils.yieldToMain();
+            }
+          }
+
+          stats.outputRows = mergedRows.length;
+          stats.outputCols = finalHeaders.length;
+          onProgress(100, '水平關聯運算完成');
+
+          return {
+            mode: 'join',
+            sheets: [{
+              name: 'Joined_Data',
+              headers: finalHeaders,
+              rows: mergedRows
+            }],
+            stats
+          };
+        }
+
+        /**
+         * Mode C: Multi-sheet Workbook consolidation.
+         */
+        async function executeMultiSheet(fileEntries, options, rules, onProgress) {
+          const usedSheetNames = new Set();
+          const outputSheets = [];
+          const stats = {
+            filesSuccess: 0,
+            filesSkipped: 0,
+            totalRowsRead: 0,
+            removedEmptyRows: 0,
+            outputRows: 0,
+            outputCols: 0 // Used to represent sheet count in Multi-sheet mode
+          };
+
+          for (let i = 0; i < fileEntries.length; i++) {
+            const entry = fileEntries[i];
+            onProgress(Math.round(((i + 0.4) / fileEntries.length) * 90), `正在彙整工作表 (${i + 1}/${fileEntries.length})：${entry.name}`);
+            await Utils.yieldToMain();
+
+            try {
+              // preserveRawStructure = true so original columns are untouched
+              const res = FileParser.parseFileEntry(entry, options, rules, true);
+              if (res.skippedReason) {
+                stats.filesSkipped += 1;
+                Logger.log(`略過檔案「${entry.name}」：${res.skippedReason}`, 'warn');
+                continue;
+              }
+              if (res.detectedEncoding) {
+                Logger.log(`檔案「${entry.name}」CSV 編碼：${res.detectedEncoding}`, 'info');
+              }
+
+              const baseFileName = Utils.getBaseName(entry.name);
+              const simplifyName = options.sheetScope === 'first' || res.sheets.length === 1;
+
+              for (const s of res.sheets) {
+                stats.totalRowsRead += s.totalReadRows;
+                stats.removedEmptyRows += s.removedEmptyRows;
+                stats.outputRows += s.rows.length;
+
+                const desiredName = simplifyName ? baseFileName : `${baseFileName}_${s.sheetName}`;
+                const safeName = buildSafeSheetName(desiredName, usedSheetNames);
+
+                if (safeName !== desiredName) {
+                  Logger.log(`分頁名稱已自動防呆調整：「${desiredName}」→「${safeName}」`, 'info');
+                }
+
+                outputSheets.push({
+                  name: safeName,
+                  headers: s.headers,
+                  rows: s.rows
+                });
+              }
+
+              stats.filesSuccess += 1;
+              Logger.log(`成功彙整「${entry.name}」（新增 ${res.sheets.length} 個分頁）`, 'success');
+            } catch (err) {
+              stats.filesSkipped += 1;
+              Logger.log(`彙整失敗「${entry.name}」：${err.message}`, 'error');
+            }
+          }
+
+          stats.outputCols = outputSheets.length;
+          onProgress(100, '多頁籤彙整完成');
+
+          return {
+            mode: 'multisheet',
+            sheets: outputSheets,
+            stats
+          };
+        }
+
+        return {
+          executeAppend,
+          executeJoin,
+          executeMultiSheet
+        };
+      })();
+
+      /* =======================================================================
+         Module 5: Exporter (.xlsx & RFC 4180 UTF-8 BOM .csv)
+         ======================================================================= */
+      const Exporter = (() => {
+        /**
+         * Determine if a string value must be strictly forced to text cell type ('s')
+         * to protect leading zeros, long numeric IDs, or general text fidelity.
+         */
+        function shouldForceTextCell(str) {
+          if (typeof str !== 'string') return false;
+          // Leading zeros (e.g. "00123", "0912345678")
+          if (/^0\d+$/.test(str)) return true;
+          // Long numeric strings (> 15 digits) that would lose precision or turn into scientific notation
+          if (/^\d{15,}$/.test(str)) return true;
+          return true; // Preserve all cleaned string cells as explicit text to prevent Excel auto-recasting
+        }
+
+        /**
+         * Build a SheetJS worksheet with explicit string cell typing (t: 's')
+         * to guarantee leading zeros are preserved in Excel.
+         */
+        function buildWorksheetFromTable(headers, rows, preserveLeadingZeros) {
+          const aoa = [headers, ...rows];
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+          if (preserveLeadingZeros && ws['!ref']) {
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let r = range.s.r; r <= range.e.r; r++) {
+              for (let c = range.s.c; c <= range.e.c; c++) {
+                const addr = XLSX.utils.encode_cell({ r, c });
+                const cell = ws[addr];
+                if (!cell) continue;
+
+                const valStr = cell.v === undefined || cell.v === null ? '' : String(cell.v);
+                if (valStr !== '' && shouldForceTextCell(valStr)) {
+                  cell.v = valStr;
+                  cell.t = 's';
+                  cell.z = '@';
+                }
+              }
+            }
+          }
+
+          return ws;
+        }
+
+        /**
+         * Trigger browser local download for a Blob.
+         */
+        function triggerDownload(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+
+        /**
+         * Export merge result to an .xlsx workbook.
+         */
+        function exportXlsx(mergeResult, preserveLeadingZeros) {
+          const wb = XLSX.utils.book_new();
+          for (const sheet of mergeResult.sheets) {
+            const ws = buildWorksheetFromTable(sheet.headers, sheet.rows, preserveLeadingZeros);
+            XLSX.utils.book_append_sheet(wb, ws, sheet.name);
+          }
+
+          const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+          const blob = new Blob([wbOut], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          });
+          const filename = `merged_${Utils.getTimestamp()}.xlsx`;
+          triggerDownload(blob, filename);
+          return filename;
+        }
+
+        /**
+         * Format a single cell according to RFC 4180 CSV rules.
+         */
+        function escapeCsvField(value) {
+          const str = value === null || value === undefined ? '' : String(value);
+          if (/[",\r\n]/.test(str)) {
+            return `"${str.replace(/"/g, '""')}"`;
+          }
+          return str;
+        }
+
+        /**
+         * Export single-sheet merge result to RFC 4180 CSV with UTF-8 BOM.
+         */
+        function exportCsv(mergeResult) {
+          if (!mergeResult || mergeResult.mode === 'multisheet' || mergeResult.sheets.length === 0) {
+            throw new Error('多頁籤模式不支援匯出 CSV。');
+          }
+
+          const { headers, rows } = mergeResult.sheets[0];
+          const lines = new Array(rows.length + 1);
+          lines[0] = headers.map(escapeCsvField).join(',');
+
+          for (let i = 0; i < rows.length; i++) {
+            lines[i + 1] = rows[i].map(escapeCsvField).join(',');
+          }
+
+          // Prepend UTF-8 BOM (\uFEFF) so Microsoft Excel opens Traditional Chinese without garbled text
+          const csvContent = '\uFEFF' + lines.join('\r\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const filename = `merged_${Utils.getTimestamp()}.csv`;
+          triggerDownload(blob, filename);
+          return filename;
+        }
+
+        return {
+          exportXlsx,
+          exportCsv
+        };
+      })();
+
+      /* =======================================================================
+         Module 6: UI Controller
+         ======================================================================= */
+      const UIController = (() => {
+        // Application state
+        const state = {
+          files: [], // Array<{ id, file, name, size, ext, buffer, sheetNames, sheetCount, headers }>
+          nextFileId: 1,
+          mode: 'append', // 'append' | 'join' | 'multisheet'
+          joinLeftFileId: null,
+          joinKeys: {}, // { [fileId]: headerName }
+          isProcessing: false,
+          lastResult: null
+        };
+
+        // Cached DOM elements
+        const dom = {};
+
+        function cacheDom() {
+          dom.engineBadge = document.getElementById('engine-status-badge');
+          dom.dependencyGuard = document.getElementById('dependency-guard');
+          dom.workspace = document.getElementById('workspace');
+
+          dom.dropzone = document.getElementById('dropzone');
+          dom.fileInput = document.getElementById('file-input');
+          dom.fileCountLabel = document.getElementById('file-count-label');
+          dom.btnClearFiles = document.getElementById('btn-clear-files');
+          dom.fileListTbody = document.getElementById('file-list-tbody');
+
+          dom.csvEncoding = document.getElementById('csv-encoding');
+          dom.headerRow = document.getElementById('header-row');
+          dom.sheetScopeRadios = document.querySelectorAll('input[name="sheet-scope"]');
+          dom.targetSheetName = document.getElementById('target-sheet-name');
+
+          dom.modeTabs = document.querySelectorAll('.mode-tab');
+          dom.panelAppend = document.getElementById('panel-append');
+          dom.panelJoin = document.getElementById('panel-join');
+          dom.panelMultisheet = document.getElementById('panel-multisheet');
+
+          dom.appendSourceInfo = document.getElementById('append-source-info');
+          dom.joinMinWarning = document.getElementById('join-min-warning');
+          dom.joinConfigBody = document.getElementById('join-config-body');
+          dom.joinLeftTable = document.getElementById('join-left-table');
+          dom.joinType = document.getElementById('join-type');
+          dom.joinKeyList = document.getElementById('join-key-list');
+          dom.etlMultisheetNote = document.getElementById('etl-multisheet-note');
+
+          dom.etlDropEmpty = document.getElementById('etl-drop-empty');
+          dom.etlTrimInvisible = document.getElementById('etl-trim-invisible');
+          dom.etlNormalizeDate = document.getElementById('etl-normalize-date');
+          dom.etlLeadingZeros = document.getElementById('etl-leading-zeros');
+          dom.etlBlankHeader = document.getElementById('etl-blank-header');
+
+          dom.btnExecute = document.getElementById('btn-execute');
+          dom.execHint = document.getElementById('exec-hint');
+          dom.progressStatus = document.getElementById('progress-status');
+          dom.progressPercent = document.getElementById('progress-percent');
+          dom.progressFill = document.getElementById('progress-fill');
+
+          dom.statFilesOk = document.getElementById('stat-files-ok');
+          dom.statFilesSkip = document.getElementById('stat-files-skip');
+          dom.statRowsRead = document.getElementById('stat-rows-read');
+          dom.statRowsEmpty = document.getElementById('stat-rows-empty');
+          dom.statRowsOut = document.getElementById('stat-rows-out');
+          dom.statColsOut = document.getElementById('stat-cols-out');
+          dom.statColsLabel = document.getElementById('stat-cols-label');
+
+          dom.joinStatsGrid = document.getElementById('join-stats-grid');
+          dom.statJoinMatched = document.getElementById('stat-join-matched');
+          dom.statJoinUnmatched = document.getElementById('stat-join-unmatched');
+          dom.statJoinDups = document.getElementById('stat-join-dups');
+
+          dom.logConsole = document.getElementById('log-console');
+          dom.btnClearLog = document.getElementById('btn-clear-log');
+
+          dom.btnExportXlsx = document.getElementById('btn-export-xlsx');
+          dom.btnExportCsv = document.getElementById('btn-export-csv');
+          dom.csvDisabledHint = document.getElementById('csv-disabled-hint');
+          dom.previewContainer = document.getElementById('preview-container');
+          dom.previewTitle = document.getElementById('preview-title');
+          dom.previewMeta = document.getElementById('preview-meta');
+          dom.previewTable = document.getElementById('preview-table');
+
+          dom.toastContainer = document.getElementById('toast-container');
+        }
+
+        function showToast(message) {
+          const el = document.createElement('div');
+          el.className = 'toast';
+          el.textContent = message;
+          dom.toastContainer.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('show'));
+          setTimeout(() => {
+            el.classList.remove('show');
+            setTimeout(() => el.remove(), 220);
+          }, 2800);
+        }
+
+        function getReadOptions() {
+          let sheetScope = 'first';
+          dom.sheetScopeRadios.forEach((r) => {
+            if (r.checked) sheetScope = r.value;
+          });
+          const parsedHeader = Math.max(1, parseInt(dom.headerRow.value, 10) || 1);
+          return {
+            csvEncoding: dom.csvEncoding.value,
+            headerRow: parsedHeader,
+            sheetScope,
+            targetSheetName: dom.targetSheetName.value.trim(),
+            appendIncludeSource: dom.appendSourceInfo.checked,
+            joinLeftFileId: state.joinLeftFileId,
+            joinType: dom.joinType.value,
+            joinKeys: { ...state.joinKeys }
+          };
+        }
+
+        function getEtlRules() {
+          return {
+            dropEmptyRows: dom.etlDropEmpty.checked,
+            trimInvisible: dom.etlTrimInvisible.checked,
+            normalizeDate: dom.etlNormalizeDate.checked,
+            preserveLeadingZeros: dom.etlLeadingZeros.checked,
+            blankHeaderFallback: dom.etlBlankHeader.checked
+          };
+        }
+
+        /**
+         * Refresh cached headers for all uploaded files when read parameters change.
+         */
+        function refreshAllFileHeaders() {
+          const options = getReadOptions();
+          const rules = getEtlRules();
+          for (const entry of state.files) {
+            entry.headers = FileParser.extractHeadersPreview(entry, options, rules);
+          }
+          renderJoinConfig();
+        }
+
+        /**
+         * Handle newly selected or dropped FileList.
+         */
+        async function handleAddFiles(fileList) {
+          if (!fileList || fileList.length === 0) return;
+          const options = getReadOptions();
+          const rules = getEtlRules();
+          let addedCount = 0;
+
+          for (const file of Array.from(fileList)) {
+            const ext = Utils.getExtension(file.name);
+            if (!['xlsx', 'xls', 'csv'].includes(ext)) {
+              Logger.log(`略過不支援的檔案「${file.name}」（僅支援 .xlsx、.xls、.csv）`, 'warn');
+              continue;
+            }
+
+            try {
+              const info = await FileParser.inspectFile(file, options.csvEncoding);
+              const entry = {
+                id: state.nextFileId++,
+                file,
+                name: file.name,
+                size: file.size,
+                ext: info.ext,
+                buffer: info.buffer,
+                sheetNames: info.sheetNames,
+                sheetCount: info.sheetCount,
+                headers: []
+              };
+              entry.headers = FileParser.extractHeadersPreview(entry, options, rules);
+              state.files.push(entry);
+              addedCount += 1;
+            } catch (err) {
+              Logger.log(`無法讀取檔案「${file.name}」：${err.message}`, 'error');
+            }
+          }
+
+          if (addedCount > 0) {
+            if (!state.joinLeftFileId && state.files.length > 0) {
+              state.joinLeftFileId = state.files[0].id;
+            }
+            Logger.log(`已加入 ${addedCount} 個檔案至處理清單。`, 'info');
+            showToast(`已匯入 ${addedCount} 個檔案`);
+            renderFileList();
+            renderJoinConfig();
+            updateExecutionAvailability();
+          }
+        }
+
+        function renderFileList() {
+          dom.fileCountLabel.textContent = `已上傳檔案：${state.files.length} 個`;
+          dom.btnClearFiles.disabled = state.files.length === 0;
+
+          if (state.files.length === 0) {
+            dom.fileListTbody.innerHTML = '<tr><td colspan="5" class="empty-state">尚未匯入任何檔案，請由上方拖曳或選取檔案。</td></tr>';
+            return;
+          }
+
+          const rowsHtml = state.files.map((entry, idx) => {
+            const sheetTitle = Utils.escapeHtml(entry.sheetNames.join(', '));
+            const sheetBadgeText = entry.ext === 'csv'
+              ? 'CSV (1 頁)'
+              : `${entry.sheetCount} 個分頁`;
+
+            return `
+              <tr data-file-id="${entry.id}">
+                <td>${idx + 1}</td>
+                <td class="file-name-cell">${Utils.escapeHtml(entry.name)}</td>
+                <td>${Utils.formatBytes(entry.size)}</td>
+                <td><span class="sheet-pill" title="${sheetTitle}">${sheetBadgeText}</span></td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn btn-icon" data-action="up" data-index="${idx}" title="上移" ${idx === 0 ? 'disabled' : ''}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                    </button>
+                    <button type="button" class="btn btn-icon" data-action="down" data-index="${idx}" title="下移" ${idx === state.files.length - 1 ? 'disabled' : ''}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <button type="button" class="btn btn-icon btn-danger-ghost" data-action="remove" data-index="${idx}" title="移除檔案">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          dom.fileListTbody.innerHTML = rowsHtml;
+        }
+
+        function renderJoinConfig() {
+          if (state.files.length < 2) {
+            dom.joinMinWarning.classList.add('visible');
+            dom.joinConfigBody.style.display = 'none';
+            return;
+          }
+
+          dom.joinMinWarning.classList.remove('visible');
+          dom.joinConfigBody.style.display = 'flex';
+
+          // Ensure joinLeftFileId points to an existing file (default to first file)
+          if (!state.files.some((f) => f.id === state.joinLeftFileId)) {
+            state.joinLeftFileId = state.files[0].id;
+          }
+
+          // Populate Left Table dropdown
+          dom.joinLeftTable.innerHTML = state.files.map((f, idx) => (
+            `<option value="${f.id}" ${f.id === state.joinLeftFileId ? 'selected' : ''}>#${idx + 1} ${Utils.escapeHtml(f.name)}</option>`
+          )).join('');
+
+          // Determine left table key for smart auto-matching across right tables
+          const leftEntry = state.files.find((f) => f.id === state.joinLeftFileId) || state.files[0];
+          if (!state.joinKeys[leftEntry.id] || !leftEntry.headers.includes(state.joinKeys[leftEntry.id])) {
+            state.joinKeys[leftEntry.id] = leftEntry.headers[0] || '';
+          }
+          const leftSelectedKey = state.joinKeys[leftEntry.id];
+
+          // Auto-select matching key in right tables if current key is unset or invalid
+          for (const entry of state.files) {
+            if (entry.id === leftEntry.id) continue;
+            const current = state.joinKeys[entry.id];
+            if (!current || !entry.headers.includes(current)) {
+              if (leftSelectedKey && entry.headers.includes(leftSelectedKey)) {
+                state.joinKeys[entry.id] = leftSelectedKey;
+              } else {
+                state.joinKeys[entry.id] = entry.headers[0] || '';
+              }
+            }
+          }
+
+          // Render Join Key selector rows (Left table first)
+          const ordered = [leftEntry, ...state.files.filter((f) => f.id !== leftEntry.id)];
+          dom.joinKeyList.innerHTML = ordered.map((entry) => {
+            const isLeft = entry.id === leftEntry.id;
+            const tagHtml = isLeft
+              ? '<span class="tag-left">主表</span>'
+              : '<span class="tag-right">附表</span>';
+
+            const optionsHtml = entry.headers.length > 0
+              ? entry.headers.map((h) => (
+                  `<option value="${Utils.escapeHtml(h)}" ${state.joinKeys[entry.id] === h ? 'selected' : ''}>${Utils.escapeHtml(h)}</option>`
+                )).join('')
+              : '<option value="">（未偵測到有效標題列）</option>';
+
+            return `
+              <div class="join-key-row">
+                <div class="join-file-label">${tagHtml}<span>${Utils.escapeHtml(entry.name)}</span></div>
+                <select class="form-control join-key-select" data-file-id="${entry.id}">
+                  ${optionsHtml}
+                </select>
+              </div>
+            `;
+          }).join('');
+        }
+
+        function updateExecutionAvailability() {
+          if (state.isProcessing) {
+            dom.btnExecute.disabled = true;
+            dom.execHint.textContent = '正在處理中，請稍候...';
+            return;
+          }
+
+          if (state.files.length === 0) {
+            dom.btnExecute.disabled = true;
+            dom.execHint.textContent = '請先於步驟 1 上傳至少 1 個檔案';
+            return;
+          }
+
+          if (state.mode === 'join' && state.files.length < 2) {
+            dom.btnExecute.disabled = true;
+            dom.execHint.textContent = '水平關聯模式至少需要上傳 2 個檔案';
+            return;
+          }
+
+          dom.btnExecute.disabled = false;
+          dom.execHint.textContent = `已就緒：將以「${
+            state.mode === 'append' ? '垂直堆疊' : state.mode === 'join' ? '水平關聯' : '分頁彙整'
+          }」模式處理 ${state.files.length} 個檔案`;
+        }
+
+        function updateExportButtons() {
+          const hasResult = Boolean(state.lastResult && state.lastResult.sheets.length > 0);
+          const isMultiSheet = hasResult && state.lastResult.mode === 'multisheet';
+
+          dom.btnExportXlsx.disabled = !hasResult;
+          dom.btnExportCsv.disabled = !hasResult || isMultiSheet;
+
+          if (state.mode === 'multisheet' || isMultiSheet) {
+            dom.csvDisabledHint.classList.add('visible');
+          } else {
+            dom.csvDisabledHint.classList.remove('visible');
+          }
+        }
+
+        function setProgress(percent, statusText) {
+          const clamped = Math.max(0, Math.min(100, percent));
+          dom.progressFill.style.width = `${clamped}%`;
+          dom.progressPercent.textContent = `${clamped}%`;
+          dom.progressStatus.textContent = statusText;
+        }
+
+        function renderStats(result) {
+          const s = result.stats;
+          dom.statFilesOk.textContent = s.filesSuccess.toLocaleString();
+          dom.statFilesSkip.textContent = s.filesSkipped.toLocaleString();
+          dom.statRowsRead.textContent = s.totalRowsRead.toLocaleString();
+          dom.statRowsEmpty.textContent = s.removedEmptyRows.toLocaleString();
+          dom.statRowsOut.textContent = s.outputRows.toLocaleString();
+
+          if (result.mode === 'multisheet') {
+            dom.statColsLabel.textContent = '最終輸出分頁數';
+            dom.statColsOut.textContent = s.outputCols.toLocaleString();
+          } else {
+            dom.statColsLabel.textContent = '最終輸出欄位數';
+            dom.statColsOut.textContent = s.outputCols.toLocaleString();
+          }
+
+          if (result.mode === 'join') {
+            dom.joinStatsGrid.style.display = 'grid';
+            dom.statJoinMatched.textContent = (s.joinMatched || 0).toLocaleString();
+            dom.statJoinUnmatched.textContent = (s.joinUnmatched || 0).toLocaleString();
+            dom.statJoinDups.textContent = (s.joinDuplicatesSkipped || 0).toLocaleString();
+          } else {
+            dom.joinStatsGrid.style.display = 'none';
+          }
+        }
+
+        function renderPreview(result) {
+          if (!result || result.sheets.length === 0) {
+            dom.previewContainer.style.display = 'none';
+            return;
+          }
+
+          const firstSheet = result.sheets[0];
+          const maxPreviewRows = 10;
+          const previewRows = firstSheet.rows.slice(0, maxPreviewRows);
+
+          dom.previewContainer.style.display = 'flex';
+          dom.previewTitle.textContent = result.mode === 'multisheet'
+            ? `結果預覽：首個分頁「${firstSheet.name}」（前 ${previewRows.length} 筆）`
+            : `結果預覽（前 ${previewRows.length} 筆，共 ${firstSheet.rows.length.toLocaleString()} 筆）`;
+          dom.previewMeta.textContent = `欄位數：${firstSheet.headers.length} 欄`;
+
+          const thead = `<thead><tr>${firstSheet.headers.map((h) => `<th>${Utils.escapeHtml(h)}</th>`).join('')}</tr></thead>`;
+          const tbody = previewRows.length > 0
+            ? `<tbody>${previewRows.map((row) => `<tr>${row.map((cell) => `<td title="${Utils.escapeHtml(cell)}">${Utils.escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>`
+            : `<tbody><tr><td colspan="${Math.max(1, firstSheet.headers.length)}" class="empty-state">合併結果無資料列</td></tr></tbody>`;
+
+          dom.previewTable.innerHTML = thead + tbody;
+        }
+
+        async function runMerge() {
+          if (state.isProcessing || state.files.length === 0) return;
+
+          state.isProcessing = true;
+          state.lastResult = null;
+          updateExecutionAvailability();
+          updateExportButtons();
+          dom.previewContainer.style.display = 'none';
+          setProgress(5, '開始初始化合併任務...');
+
+          const options = getReadOptions();
+          const rules = getEtlRules();
+
+          Logger.log(`=== 開始執行合併（模式：${state.mode.toUpperCase()}，檔案數：${state.files.length}）===`, 'info');
+
+          try {
+            let result;
+            if (state.mode === 'append') {
+              result = await MergeEngine.executeAppend(state.files, options, rules, setProgress);
+            } else if (state.mode === 'join') {
+              result = await MergeEngine.executeJoin(state.files, options, rules, setProgress);
+            } else {
+              result = await MergeEngine.executeMultiSheet(state.files, options, rules, setProgress);
+            }
+
+            state.lastResult = result;
+            renderStats(result);
+            renderPreview(result);
+
+            Logger.log(
+              `=== 任務完成：成功 ${result.stats.filesSuccess} 檔、略過 ${result.stats.filesSkipped} 檔、輸出 ${result.stats.outputRows.toLocaleString()} 列 ===`,
+              'success'
+            );
+            showToast('合併完成，請至步驟 4 下載結果');
+          } catch (err) {
+            setProgress(0, '執行失敗');
+            Logger.log(`任務中止：${err.message}`, 'error');
+            showToast(`執行失敗：${err.message}`);
+          } finally {
+            state.isProcessing = false;
+            updateExecutionAvailability();
+            updateExportButtons();
+          }
+        }
+
+        function switchMode(newMode) {
+          state.mode = newMode;
+          dom.modeTabs.forEach((tab) => {
+            const active = tab.dataset.mode === newMode;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-selected', String(active));
+          });
+
+          dom.panelAppend.classList.toggle('active', newMode === 'append');
+          dom.panelJoin.classList.toggle('active', newMode === 'join');
+          dom.panelMultisheet.classList.toggle('active', newMode === 'multisheet');
+          dom.etlMultisheetNote.style.display = newMode === 'multisheet' ? 'inline' : 'none';
+
+          if (newMode === 'join') {
+            renderJoinConfig();
+          }
+          updateExecutionAvailability();
+          updateExportButtons();
+        }
+
+        function bindEvents() {
+          // Dropzone interactions
+          dom.dropzone.addEventListener('click', () => dom.fileInput.click());
+          dom.dropzone.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              dom.fileInput.click();
+            }
+          });
+          dom.fileInput.addEventListener('change', (e) => {
+            handleAddFiles(e.target.files);
+            e.target.value = '';
+          });
+
+          ['dragenter', 'dragover'].forEach((evt) => {
+            dom.dropzone.addEventListener(evt, (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dom.dropzone.classList.add('drag-over');
+            });
+          });
+          ['dragleave', 'drop'].forEach((evt) => {
+            dom.dropzone.addEventListener(evt, (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dom.dropzone.classList.remove('drag-over');
+            });
+          });
+          dom.dropzone.addEventListener('drop', (e) => {
+            handleAddFiles(e.dataTransfer.files);
+          });
+
+          // Clear all files
+          dom.btnClearFiles.addEventListener('click', () => {
+            state.files = [];
+            state.joinLeftFileId = null;
+            state.joinKeys = {};
+            state.lastResult = null;
+            renderFileList();
+            renderJoinConfig();
+            updateExecutionAvailability();
+            updateExportButtons();
+            dom.previewContainer.style.display = 'none';
+            Logger.log('已清空所有上傳檔案。', 'info');
+          });
+
+          // File list reorder & remove (event delegation)
+          dom.fileListTbody.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const idx = parseInt(btn.dataset.index, 10);
+            if (isNaN(idx) || idx < 0 || idx >= state.files.length) return;
+
+            if (action === 'up' && idx > 0) {
+              const tmp = state.files[idx - 1];
+              state.files[idx - 1] = state.files[idx];
+              state.files[idx] = tmp;
+              state.joinLeftFileId = state.files[0].id;
+            } else if (action === 'down' && idx < state.files.length - 1) {
+              const tmp = state.files[idx + 1];
+              state.files[idx + 1] = state.files[idx];
+              state.files[idx] = tmp;
+              state.joinLeftFileId = state.files[0].id;
+            } else if (action === 'remove') {
+              const removed = state.files.splice(idx, 1)[0];
+              delete state.joinKeys[removed.id];
+              if (state.joinLeftFileId === removed.id) {
+                state.joinLeftFileId = state.files.length > 0 ? state.files[0].id : null;
+              }
+              Logger.log(`已移除檔案「${removed.name}」。`, 'info');
+            }
+
+            renderFileList();
+            renderJoinConfig();
+            updateExecutionAvailability();
+          });
+
+          // Read parameter changes refresh headers dynamically
+          dom.csvEncoding.addEventListener('change', refreshAllFileHeaders);
+          dom.headerRow.addEventListener('change', () => {
+            if ((parseInt(dom.headerRow.value, 10) || 1) < 1) {
+              dom.headerRow.value = '1';
+            }
+            refreshAllFileHeaders();
+          });
+          dom.sheetScopeRadios.forEach((radio) => {
+            radio.addEventListener('change', () => {
+              dom.targetSheetName.style.display = radio.value === 'named' && radio.checked ? 'inline-block' : 'none';
+              refreshAllFileHeaders();
+            });
+          });
+          dom.targetSheetName.addEventListener('change', refreshAllFileHeaders);
+
+          // Mode tabs
+          dom.modeTabs.forEach((tab) => {
+            tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+          });
+
+          // Join configuration controls
+          dom.joinLeftTable.addEventListener('change', (e) => {
+            state.joinLeftFileId = parseInt(e.target.value, 10);
+            renderJoinConfig();
+          });
+
+          dom.joinKeyList.addEventListener('change', (e) => {
+            if (!e.target.classList.contains('join-key-select')) return;
+            const fileId = parseInt(e.target.dataset.fileId, 10);
+            const selectedKey = e.target.value;
+            state.joinKeys[fileId] = selectedKey;
+
+            // If user changed the Left Table key, auto-match right tables that share the same header name
+            if (fileId === state.joinLeftFileId) {
+              for (const entry of state.files) {
+                if (entry.id !== fileId && entry.headers.includes(selectedKey)) {
+                  state.joinKeys[entry.id] = selectedKey;
+                }
+              }
+              renderJoinConfig();
+            }
+          });
+
+          // Execute & Log
+          dom.btnExecute.addEventListener('click', runMerge);
+          dom.btnClearLog.addEventListener('click', () => {
+            Logger.clear();
+            Logger.log('日誌已清除。', 'info');
+          });
+
+          // Export actions
+          dom.btnExportXlsx.addEventListener('click', () => {
+            if (!state.lastResult) return;
+            try {
+              const filename = Exporter.exportXlsx(state.lastResult, dom.etlLeadingZeros.checked);
+              Logger.log(`已匯出活頁簿：${filename}`, 'success');
+              showToast(`已下載 ${filename}`);
+            } catch (err) {
+              Logger.log(`匯出 .xlsx 失敗：${err.message}`, 'error');
+              showToast(`匯出失敗：${err.message}`);
+            }
+          });
+
+          dom.btnExportCsv.addEventListener('click', () => {
+            if (!state.lastResult || state.lastResult.mode === 'multisheet') return;
+            try {
+              const filename = Exporter.exportCsv(state.lastResult);
+              Logger.log(`已匯出 CSV（UTF-8 BOM / RFC 4180）：${filename}`, 'success');
+              showToast(`已下載 ${filename}`);
+            } catch (err) {
+              Logger.log(`匯出 .csv 失敗：${err.message}`, 'error');
+              showToast(`匯出失敗：${err.message}`);
+            }
+          });
+        }
+
+        /**
+         * Startup dependency check for SheetJS (XLSX).
+         */
+        function checkSheetJsDependency() {
+          if (typeof XLSX === 'undefined') {
+            dom.engineBadge.className = 'badge badge-engine-missing';
+            dom.engineBadge.textContent = '缺少 SheetJS 引擎';
+            dom.dependencyGuard.classList.add('active');
+            dom.workspace.classList.add('workspace-locked');
+            dom.workspace.setAttribute('aria-disabled', 'true');
+            return false;
+          }
+
+          dom.engineBadge.className = 'badge badge-engine-ok';
+          dom.engineBadge.textContent = `SheetJS 就緒 (v${XLSX.version || 'OK'})`;
+          dom.dependencyGuard.classList.remove('active');
+          dom.workspace.classList.remove('workspace-locked');
+          dom.workspace.removeAttribute('aria-disabled');
+          return true;
+        }
+
+        function init() {
+          cacheDom();
+          Logger.init(dom.logConsole);
+          const ready = checkSheetJsDependency();
+          if (ready) {
+            bindEvents();
+            updateExecutionAvailability();
+            updateExportButtons();
+          }
+        }
+
+        return { init };
+      })();
+
+      // Bootstrap application on DOM ready
+      document.addEventListener('DOMContentLoaded', UIController.init);
+    })();
+  </script>
+</body>
+</html>
